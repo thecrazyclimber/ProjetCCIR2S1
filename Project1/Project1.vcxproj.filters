@@ -7,11 +7,11 @@
     <ClCompile Include="Machine.cpp">
       <Filter>CPP</Filter>
     </ClCompile>
-    <ClCompile Include="main.cpp">
-      <Filter>CPP</Filter>
-    </ClCompile>
     <ClCompile Include="Grille.cpp">
       <Filter>CPP</Filter>
+    </ClCompile>
+    <ClCompile Include="main.cpp">
+      <Filter>CPP\mainEtSFML</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -55,6 +55,9 @@
     </Filter>
     <Filter Include="CPP">
       <UniqueIdentifier>{d67fa0ff-dd0e-4308-b25b-fc1528f30e6a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CPP\mainEtSFML">
+      <UniqueIdentifier>{58069100-bd65-4a5a-94c0-117f6cedf171}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>
