@@ -10,6 +10,7 @@ enum class Direction {
 
 class Convoyeur : public ElementGrille {
 private:
+    Case* pos;
     Case* entree;
     Case* sortie;
     Direction direction;
@@ -17,8 +18,7 @@ private:
     bool occupe;
 
 public:
-    Convoyeur();
-    Convoyeur(Case* entree, Case* sortie, Direction direction);
+    Convoyeur(int X, int Y, Case* e, Case* s, Direction d);
 
     Elem getTypeElem() const override;
     Case* getEntree() const;

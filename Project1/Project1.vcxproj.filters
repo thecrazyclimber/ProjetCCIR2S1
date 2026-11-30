@@ -13,6 +13,9 @@
     <ClCompile Include="Grille.cpp">
       <Filter>CPP</Filter>
     </ClCompile>
+    <ClCompile Include="Convoyeur.cpp">
+      <Filter>CPP</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Machine.hpp">
@@ -21,13 +24,7 @@
     <ClInclude Include="Case.hpp">
       <Filter>hpp</Filter>
     </ClInclude>
-    <ClInclude Include="classe.hpp">
-      <Filter>hpp</Filter>
-    </ClInclude>
     <ClInclude Include="Convoyeur.hpp">
-      <Filter>hpp</Filter>
-    </ClInclude>
-    <ClInclude Include="corrClasse.hpp">
       <Filter>hpp</Filter>
     </ClInclude>
     <ClInclude Include="Correct_Classe.hpp">

@@ -3,6 +3,7 @@
 
 class Stockage : public ElementGrille {
 private:
+    Case* pos;
     Ressource typeRessource;
     int taille;
     int stockage;

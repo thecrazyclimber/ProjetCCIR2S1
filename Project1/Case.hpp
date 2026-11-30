@@ -46,7 +46,6 @@ public:
 
     int getX() const;
     int getY() const;
-    Elem getType() const;
     ElementGrille* getOccupant() const;
     Elem getTypeElem() const;
     Ressource getGisement() const;     // à n'appeler que si aGisement() est vrai
