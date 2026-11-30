@@ -162,6 +162,7 @@
     <ClCompile Include="Grille.cpp" />
     <ClCompile Include="Machine.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Recette.cpp" />
     <ClInclude Include="Correct_Classe.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
