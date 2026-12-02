@@ -16,6 +16,7 @@
     <ClCompile Include="Convoyeur.cpp">
       <Filter>CPP</Filter>
     </ClCompile>
+    <ClCompile Include="Recette.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Machine.hpp">
