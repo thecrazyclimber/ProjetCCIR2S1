@@ -37,3 +37,7 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 .DS_Store
+
+!extlibs/SFML/bin/
+!extlibs/SFML/bin/*.dll
+
