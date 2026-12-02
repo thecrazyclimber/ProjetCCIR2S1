@@ -64,3 +64,15 @@ void Eolienne::setRendementMeteo(float rendement) {
 float Eolienne::calculerProduction() const {
     return productionNominale * rendementMeteo;
 }
+
+
+//========================================
+//    Batterie
+//========================================
+
+Batterie::Batterie(std::string id, Case* pos, ReseauEnergie* reseau, float productionNominale)
+    : Generateur(id, pos, reseau, productionNominale) {}
+
+float Batterie::calculerProduction() const {
+    return productionNominale;   // énergie constante, sans aucune condition
+}

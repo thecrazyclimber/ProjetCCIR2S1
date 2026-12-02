@@ -51,3 +51,13 @@ public:
     void setRendementMeteo(float rendement);
     float calculerProduction() const override; // productionNominale * rendementMeteo
 };
+
+
+
+// Générateur constant : produit toujours la même énergie, sans ressource ni météo
+class Batterie : public Generateur {
+public:
+    Batterie(std::string id, Case* pos, ReseauEnergie* reseau, float productionNominale);
+
+    float calculerProduction() const override; // toujours productionNominale
+};
