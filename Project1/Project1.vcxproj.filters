@@ -16,7 +16,18 @@
     <ClCompile Include="Convoyeur.cpp">
       <Filter>CPP</Filter>
     </ClCompile>
-    <ClCompile Include="Recette.cpp" />
+    <ClCompile Include="Stockage.cpp">
+      <Filter>CPP</Filter>
+    </ClCompile>
+    <ClCompile Include="ReseauEnergie.cpp">
+      <Filter>CPP</Filter>
+    </ClCompile>
+    <ClCompile Include="Recette.cpp">
+      <Filter>CPP</Filter>
+    </ClCompile>
+    <ClCompile Include="Generateur.cpp">
+      <Filter>CPP</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Machine.hpp">
