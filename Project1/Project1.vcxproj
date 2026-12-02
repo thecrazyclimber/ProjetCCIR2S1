@@ -171,10 +171,13 @@
   <ItemGroup>
     <ClCompile Include="Case.cpp" />
     <ClCompile Include="Convoyeur.cpp" />
+    <ClCompile Include="Generateur.cpp" />
     <ClCompile Include="Grille.cpp" />
     <ClCompile Include="Machine.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Recette.cpp" />
+    <ClCompile Include="ReseauEnergie.cpp" />
+    <ClCompile Include="Stockage.cpp" />
     <ClInclude Include="Correct_Classe.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

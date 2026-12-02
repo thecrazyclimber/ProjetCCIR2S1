@@ -9,46 +9,78 @@
 #include "Convoyeur.hpp"
 #include "Stokage.hpp"
 
+#include <SFML/Graphics.hpp>
+
+
 using namespace std;
 
-// Petit test : Extracteur (fer) -> Convoyeur -> Four (fer -> demi_capsule) -> Convoyeur -> Stockage
-int main() {
-    Grille grille;
-    ReseauEnergie reseau;
+//// Petit test : Extracteur (fer) -> Convoyeur -> Four (fer -> demi_capsule) -> Convoyeur -> Stockage
+//int main() {
+//    Grille grille;
+//    ReseauEnergie reseau;
+//
+//    // Gisement de fer en (1, 1)
+//    grille.getCase(1, 1).setGisement(Ressource::fer);
+//
+//    // Recettes
+//    Recette extractionFer("R_FER", "Extraction fer", {}, Ressource::fer, 1, 1.0f);
+//    Recette fonteCapsule("R_CAPSULE", "Demi-capsule", { { Ressource::fer, 1 } }, Ressource::demi_capsule, 1, 2.0f);
+//
+//    // Éléments posés sur la grille
+//    Solaire panneau("SOL_1", &grille.getCase(0, 0), &reseau, 20.0f);
+//    Extracteur extracteur("EXT_1", &grille.getCase(1, 1), 1.0f, extractionFer, &reseau, Ressource::fer);
+//    Four four("FOUR_1", &grille.getCase(3, 1), 1.0f, fonteCapsule, &reseau);
+//    Stockage stock(Ressource::demi_capsule, 50);
+//    grille.getCase(5, 1).setOccupant(&stock);
+//
+//    Convoyeur c1(&grille.getCase(2, 1), &grille.getCase(1, 1), &grille.getCase(3, 1), Direction::DROITE);
+//    Convoyeur c2(&grille.getCase(4, 1), &grille.getCase(3, 1), &grille.getCase(5, 1), Direction::DROITE);
+//
+//    extracteur.demarrer();
+//    four.demarrer();
+//
+//    // Boucle de simulation : 30 cycles
+//    for (int cycle = 0; cycle < 30; cycle++) {
+//        reseau.reinitialiserCycle();
+//        panneau.produire();
+//        c1.transferer();
+//        c2.transferer();
+//        this_thread::sleep_for(chrono::milliseconds(100));
+//    }
+//
+//    extracteur.arreter();
+//    four.arreter();
+//
+//    grille.print();
+//    cout << "Demi-capsules stockees : " << stock.getStockage() << endl;
+//    return 0;
+//}
 
-    // Gisement de fer en (1, 1)
-    grille.getCase(1, 1).setGisement(Ressource::fer);
 
-    // Recettes
-    Recette extractionFer("R_FER", "Extraction fer", {}, Ressource::fer, 1, 1.0f);
-    Recette fonteCapsule("R_CAPSULE", "Demi-capsule", { { Ressource::fer, 1 } }, Ressource::demi_capsule, 1, 2.0f);
 
-    // Éléments posés sur la grille
-    Solaire panneau("SOL_1", &grille.getCase(0, 0), &reseau, 20.0f);
-    Extracteur extracteur("EXT_1", &grille.getCase(1, 1), 1.0f, extractionFer, &reseau, Ressource::fer);
-    Four four("FOUR_1", &grille.getCase(3, 1), 1.0f, fonteCapsule, &reseau);
-    Stockage stock(Ressource::demi_capsule, 50);
-    grille.getCase(5, 1).setOccupant(&stock);
+int main()
+{
+    // Création d'une fenêtre de 800x600 pixels
+    sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "Test SFML 3");
 
-    Convoyeur c1(&grille.getCase(2, 1), &grille.getCase(1, 1), &grille.getCase(3, 1), Direction::DROITE);
-    Convoyeur c2(&grille.getCase(4, 1), &grille.getCase(3, 1), &grille.getCase(5, 1), Direction::DROITE);
+    // Création d'un cercle vert
+    sf::CircleShape shape(100.f);
+    shape.setFillColor(sf::Color::Green);
 
-    extracteur.demarrer();
-    four.demarrer();
+    // Boucle principale
+    while (window.isOpen())
+    {
+        // Gestion des événements (nouvelle syntaxe SFML 3)
+        while (const std::optional event = window.pollEvent())
+        {
+            if (event->is<sf::Event::Closed>())
+                window.close();
+        }
 
-    // Boucle de simulation : 30 cycles
-    for (int cycle = 0; cycle < 30; cycle++) {
-        reseau.reinitialiserCycle();
-        panneau.produire();
-        c1.transferer();
-        c2.transferer();
-        this_thread::sleep_for(chrono::milliseconds(100));
+        window.clear();
+        window.draw(shape);
+        window.display();
     }
 
-    extracteur.arreter();
-    four.arreter();
-
-    grille.print();
-    cout << "Demi-capsules stockees : " << stock.getStockage() << endl;
     return 0;
 }
