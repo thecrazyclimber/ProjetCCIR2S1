@@ -12,7 +12,7 @@
 
 Convoyeur::Convoyeur(Case* pos, Case* e, Case* s, Direction d)
     : pos(pos), entree(e), sortie(s), direction(d),
-      ressourceEnTransit(Ressource::aucun), occupe(false) {
+    ressourceEnTransit(Ressource::aucun), occupe(false) {
     if (pos != nullptr) {
         pos->setOccupant(this);   // le convoyeur se pose sur sa case
     }

@@ -2,69 +2,28 @@
 #include <thread>
 #include <chrono>
 #include "Grille.hpp"
-<<<<<<< Updated upstream
-#include <SFML/Graphics.hpp>
-=======
 #include "ReseauEnergie.hpp"
 #include "Recette.hpp"
 #include "Machine.hpp"
 #include "Generateur.hpp"
 #include "Convoyeur.hpp"
 #include "Stokage.hpp"
->>>>>>> Stashed changes
 
 using namespace std;
 
 // Petit test : Extracteur (fer) -> Convoyeur -> Four (fer -> demi_capsule) -> Convoyeur -> Stockage
 int main() {
-<<<<<<< Updated upstream
-
-
-
-        // Création d'une fenêtre de 800x600 pixels
-        sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "Test SFML 3");
-
-        // Création d'un cercle vert
-        sf::CircleShape shape(100.f);
-        shape.setFillColor(sf::Color::Green);
-
-        // Boucle principale
-        while (window.isOpen())
-        {
-            // Gestion des événements (nouvelle syntaxe SFML 3)
-            while (const std::optional event = window.pollEvent())
-            {
-                if (event->is<sf::Event::Closed>())
-                    window.close();
-            }
-
-            window.clear();
-            window.draw(shape);
-            window.display();
-        }
-
-        return 0;
-
-    //Grille grille;
-    //for (int x = 0; x < LARGEUR; x++) {
-    //    for (int y = 0; y < LONGUEUR; y++) {
-    //        grille.getCase(x, y).setType(Elem::CONTENEUR);
-    //    }
-    //}
-    //grille.print();
-=======
     Grille grille;
     ReseauEnergie reseau;
->>>>>>> Stashed changes
 
     // Gisement de fer en (1, 1)
     grille.getCase(1, 1).setGisement(Ressource::fer);
 
     // Recettes
     Recette extractionFer("R_FER", "Extraction fer", {}, Ressource::fer, 1, 1.0f);
-    Recette fonteCapsule("R_CAPSULE", "Demi-capsule", { {Ressource::fer, 1} }, Ressource::demi_capsule, 1, 2.0f);
+    Recette fonteCapsule("R_CAPSULE", "Demi-capsule", { { Ressource::fer, 1 } }, Ressource::demi_capsule, 1, 2.0f);
 
-    // Ã‰lÃ©ments posÃ©s sur la grille
+    // Éléments posés sur la grille
     Solaire panneau("SOL_1", &grille.getCase(0, 0), &reseau, 20.0f);
     Extracteur extracteur("EXT_1", &grille.getCase(1, 1), 1.0f, extractionFer, &reseau, Ressource::fer);
     Four four("FOUR_1", &grille.getCase(3, 1), 1.0f, fonteCapsule, &reseau);

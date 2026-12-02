@@ -90,13 +90,13 @@ void Case::setOccupant(ElementGrille* elem) {
 
 void Case::liberer() {
     setOccupant(nullptr);
-    setType(Elem::VIDE);   
+    setType(Elem::VIDE);
 }
 
 void Case::print() {
 
     if (type == Elem::RESS_NAT) {
-                cout << "*";
+        cout << "*";
     }
     else if (type == Elem::MACHINE) {
         cout << "M";

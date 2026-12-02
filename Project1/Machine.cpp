@@ -5,7 +5,7 @@
 
 Machine::Machine(std::string id, Case* pos, float conso, Recette recette, ReseauEnergie* reseau)
     : id(id), pos(pos), conso(conso), recette(recette), reseau(reseau),
-      actif(false), stockSortie(0) {
+    actif(false), stockSortie(0) {
     if (pos != nullptr) {
         pos->setOccupant(this);   // la machine se pose sur sa case
     }

@@ -57,7 +57,7 @@ public:
     void setType(Elem);
     void setGisement(Ressource);
     void setOccupant(ElementGrille* elem);   // déduit le type via elem->getTypeElem()
-    
+
     void liberer();                          // occupant = nullptr, type = VIDE ; le gisement reste
     void print();
 };
