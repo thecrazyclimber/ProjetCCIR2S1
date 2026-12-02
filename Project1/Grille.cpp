@@ -33,6 +33,9 @@ int Grille::getLargeur() const {
 Case& Grille::getCase(int x, int y) {
 	return cases[x][y];
 }
+const Case& Grille::getCase(int x, int y) const {
+	return cases[x][y];
+}
 
 void Grille::print() {
 	for (int y = 0; y < LONGUEUR; y++) {        // une ligne de l'écran = un y
