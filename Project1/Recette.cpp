@@ -1,4 +1,5 @@
 #include "Recette.hpp"
+#include "Exceptions.hpp"
 
 //========================================
 //    Recette
@@ -10,7 +11,26 @@ Recette::Recette(std::string id, std::string nom,
     float energieRequise)
     : id(id), nom(nom), entrees(entrees),
     sortie(sortie), quantiteSortie(quantiteSortie),
-    energieRequise(energieRequise) {}
+    energieRequise(energieRequise) {
+    // Vérifie que la recette est exploitable
+    if (sortie == Ressource::aucun) {
+        throw RecetteInvalideException(nom + " ne produit rien");
+    }
+    if (quantiteSortie <= 0) {
+        throw RecetteInvalideException(nom + " : quantite produite <= 0");
+    }
+    if (energieRequise < 0.0f) {
+        throw RecetteInvalideException(nom + " : energie negative");
+    }
+    for (const auto& [ingredient, quantite] : this->entrees) {
+        if (ingredient == Ressource::aucun || quantite <= 0) {
+            throw RecetteInvalideException(nom + " : ingredient invalide");
+        }
+        if (ingredient == sortie) {
+            throw RecetteInvalideException(nom + " : le produit est aussi un ingredient");
+        }
+    }
+}
 
 const std::string& Recette::getId() const {
     return id;

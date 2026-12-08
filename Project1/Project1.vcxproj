@@ -161,12 +161,14 @@
   <ItemGroup>
     <ClInclude Include="Case.hpp" />
     <ClInclude Include="Convoyeur.hpp" />
+    <ClInclude Include="Exceptions.hpp" />
     <ClInclude Include="Generateur.hpp" />
     <ClInclude Include="Grille.hpp" />
     <ClInclude Include="Machine.hpp" />
     <ClInclude Include="Recette.hpp" />
     <ClInclude Include="ReseauEnergie.hpp" />
     <ClInclude Include="Stokage.hpp" />
+    <ClInclude Include="Usine.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Case.cpp" />
@@ -178,6 +180,7 @@
     <ClCompile Include="Recette.cpp" />
     <ClCompile Include="ReseauEnergie.cpp" />
     <ClCompile Include="Stockage.cpp" />
+    <ClCompile Include="Usine.cpp" />
     <ClInclude Include="Correct_Classe.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

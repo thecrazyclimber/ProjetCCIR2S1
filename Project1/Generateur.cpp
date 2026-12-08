@@ -47,7 +47,7 @@ float Solaire::calculerProduction() const {
 }
 
 
-//========================================
+//========================================  
 //    Eolienne
 //========================================
 
@@ -62,6 +62,7 @@ void Eolienne::setRendementMeteo(float rendement) {
 }
 
 float Eolienne::calculerProduction() const {
+
     return productionNominale * rendementMeteo;
 }
 

@@ -28,6 +28,9 @@
     <ClCompile Include="Generateur.cpp">
       <Filter>CPP</Filter>
     </ClCompile>
+    <ClCompile Include="Usine.cpp">
+      <Filter>CPP</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Machine.hpp">
@@ -55,6 +58,12 @@
       <Filter>hpp</Filter>
     </ClInclude>
     <ClInclude Include="Grille.hpp">
+      <Filter>hpp</Filter>
+    </ClInclude>
+    <ClInclude Include="Exceptions.hpp">
+      <Filter>hpp</Filter>
+    </ClInclude>
+    <ClInclude Include="Usine.hpp">
       <Filter>hpp</Filter>
     </ClInclude>
   </ItemGroup>

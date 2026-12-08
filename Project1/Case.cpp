@@ -1,5 +1,6 @@
 #include <iostream>
 #include "Case.hpp"
+#include "Exceptions.hpp"
 
 using namespace std;
 
@@ -77,6 +78,10 @@ void Case::setGisement(Ressource res) {
     gisement = res;
 }
 void Case::setOccupant(ElementGrille* elem) {
+    // On refuse de poser un élément sur une case déjà prise par un AUTRE élément
+    if (elem != nullptr && occupant != nullptr && occupant != elem) {
+        throw CaseOccupeeException(x, y);
+    }
     occupant = elem;
     if (elem != nullptr) {
         type = elem->getTypeElem();

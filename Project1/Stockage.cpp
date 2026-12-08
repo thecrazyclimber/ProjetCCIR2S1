@@ -5,9 +5,10 @@
 //========================================
 
 Stockage::Stockage(Ressource type, int capaciteMax, int initial)
-    : pos(nullptr), typeRessource(type), taille(capaciteMax), stockage(0) {
-    if (initial > 0) {
-        stockage = (initial > taille) ? taille : initial;
+    : pos(nullptr), typeRessource(type), taille(capaciteMax > 0 ? capaciteMax : 1),
+    stockage(0), universel(type == Ressource::aucun) {
+    if (initial > 0 && type != Ressource::aucun) {
+        stockage = (initial < taille) ? initial : taille;
     }
 }
 
@@ -23,27 +24,29 @@ int Stockage::getTaille() const {
 int Stockage::getStockage() const {
     return stockage;
 }
+Case* Stockage::getPos() const {
+    return pos;
+}
+void Stockage::setPos(Case* c) {
+    pos = c;
+}
 
-// Refuse si ce n'est pas la bonne ressource ou s'il n'y a pas assez de place
+bool Stockage::peutAccepter(Ressource res, int quantite) const {
+    if (quantite <= 0 || res == Ressource::aucun) return false;
+    if (typeRessource != Ressource::aucun && res != typeRessource) return false;   // mauvais type
+    return stockage + quantite <= taille;                                          // assez de place
+}
+
 bool Stockage::ajouter(Ressource res, int quantite) {
-    if (res != typeRessource || quantite <= 0) {
-        return false;
-    }
-    if (stockage + quantite > taille) {
-        return false;
-    }
+    if (!peutAccepter(res, quantite)) return false;
+    if (typeRessource == Ressource::aucun) typeRessource = res;   // 1re ressource reçue
     stockage += quantite;
     return true;
 }
 
-// Refuse si ce n'est pas la bonne ressource ou s'il n'y en a pas assez
 bool Stockage::retirer(Ressource res, int quantite) {
-    if (res != typeRessource || quantite <= 0) {
-        return false;
-    }
-    if (stockage < quantite) {
-        return false;
-    }
+    if (quantite <= 0 || res != typeRessource || stockage < quantite) return false;
     stockage -= quantite;
+    if (stockage == 0 && universel) typeRessource = Ressource::aucun;   // redevient libre
     return true;
 }
