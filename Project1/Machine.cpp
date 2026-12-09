@@ -9,7 +9,8 @@
 
 Machine::Machine(std::string id, Case* pos, float conso, Recette recette, ReseauEnergie* reseau)
     : id(id), pos(pos), conso(conso), recette(recette), reseau(reseau),
-      actif(false), stockSortie(0), totalProduit(0) {
+      actif(false), stockSortie(0), totalProduit(0),
+      energieEtape(0.0f), consoDerniereEtape(0.0f) {
 
     if (pos != nullptr) {
         pos->setOccupant(this);   // se pose sur sa case (peut lever CaseOccupeeException)
@@ -52,6 +53,10 @@ int Machine::getStockEntree(Ressource res) const {
 
 int Machine::getTotalProduit() const {
     return totalProduit;
+}
+
+float Machine::getConsoDerniereEtape() const {
+    return consoDerniereEtape;
 }
 
 const Recette& Machine::getRecette() const {
@@ -126,8 +131,12 @@ void Machine::ajouterSortie(int quantite) {
 }
 
 bool Machine::demanderEnergie(float quantite) {
-    if (reseau == nullptr) return true;   // machine non reliée : pas de contrainte
-    return reseau->consommer(quantite);
+    bool obtenue = (reseau == nullptr) || reseau->consommer(quantite);
+
+    if (obtenue) {
+        energieEtape += quantite;   // on additionne tout ce que l'étape a consommé
+    }
+    return obtenue;
 }
 
 
@@ -162,7 +171,9 @@ void Machine::etapeProduction() {
 // Tourne dans le thread de la machine tant qu'elle est active
 void Machine::boucleProduction() {
     while (actif) {
+        energieEtape = 0.0f;
         etapeProduction();   // appel virtuel : chaque machine fait SON travail
+        consoDerniereEtape = energieEtape;   // publié pour l'affichage
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
 }

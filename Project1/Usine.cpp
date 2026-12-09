@@ -476,6 +476,22 @@ int Usine::getChiffreAffaires() const {
     return chiffreAffaires;
 }
 
+float Usine::energieProduite() const {
+    float total = 0.0f;
+    for (const Generateur* g : generateurs) {
+        total += g->calculerProduction();
+    }
+    return total;
+}
+
+float Usine::energieConsommee() const {
+    float total = 0.0f;
+    for (const Machine* m : machines) {
+        total += m->getConsoDerniereEtape();
+    }
+    return total;
+}
+
 float Usine::cadenceParMinute(Ressource r) const {
     if (historique.size() < 2) {
         return 0.0f;

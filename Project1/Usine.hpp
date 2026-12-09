@@ -123,4 +123,6 @@ public:
     int totalVendu(Ressource r) const;
     int getChiffreAffaires() const;
     float cadenceParMinute(Ressource r) const;  // sur les 30 dernières secondes
+    float energieProduite() const;              // somme de la production des générateurs (par cycle)
+    float energieConsommee() const;             // somme de la conso des machines (dernière étape)
 };

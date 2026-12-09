@@ -449,7 +449,6 @@ void Affichage::dessinerBandeau(const Grille& grille, const Usine& usine, const 
     dessinerFond(largeurGauche, y0, largeurTotale - largeurGauche, HAUTEUR_BANDEAU);
 
     // ---------- Colonne gauche : la partie ----------
-    const ReseauEnergie& reseau = usine.getReseau();
     std::ostringstream os;
     os << std::fixed << std::setprecision(1);
 
@@ -467,9 +466,12 @@ void Affichage::dessinerBandeau(const Grille& grille, const Usine& usine, const 
     y += INTERLIGNE;
 
     os.str("");
-    os << "Energie (dernier cycle) : " << reseau.getConsommationPrecedente()
-       << " consommee / " << reseau.getProductionPrecedente() << " produite";
-    ecrire(os.str(), x, y, TEXTE);
+    os << "E. produite : " << usine.energieProduite() << " / cycle";
+    ecrire(os.str(), x, y, VERT_INFO);
+
+    os.str("");
+    os << "E. conso : " << usine.energieConsommee() << " / cycle";
+    ecrire(os.str(), x + 250.f, y, sf::Color(255, 170, 90));
     y += INTERLIGNE;
 
     os.str("");

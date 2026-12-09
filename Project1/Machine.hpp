@@ -35,6 +35,8 @@ protected:
     std::map<Ressource, int> stockEntree;    // ingrédients reçus
     int stockSortie;                         // produits finis en attente d'être évacués
     std::atomic<int> totalProduit;           // compteur pour les statistiques
+    float energieEtape;                      // énergie obtenue pendant l'étape en cours (thread machine seul)
+    std::atomic<float> consoDerniereEtape;   // énergie consommée lors de la dernière étape (lue par l'affichage)
     mutable std::mutex mtx;                  // protège les stocks (thread machine + thread principal)
 
     static constexpr int CAPACITE_MAX = 10;      // capacité de chaque stock interne
@@ -60,6 +62,7 @@ public:
     int getStockSortie() const;
     int getStockEntree(Ressource res) const;
     int getTotalProduit() const;
+    float getConsoDerniereEtape() const;     // 0 si la machine n'a rien fait
     const Recette& getRecette() const;
     virtual Ressource getTypeSortie() const;
     virtual std::string getEtat() const;     // texte court pour l'affichage
