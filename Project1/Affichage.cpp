@@ -62,7 +62,7 @@ void Affichage::chargerTextures() {
         // gisements
         "gisement_fer", "gisement_noigrumes",
         // ressources (la demi-capsule n'a pas d'image : elle reste un rond rouge)
-        "fer", "noigrumes", "bouton", "pokeball"
+        "fer", "noigrumes", "bouton", "pokeball", "capsule"
     };
 
     for (const std::string& nom : noms) {
@@ -123,6 +123,7 @@ std::string Affichage::imageRessource(Ressource r) {
     case Ressource::noigrumes: return "noigrumes";
     case Ressource::bouton:    return "bouton";
     case Ressource::pokeball:  return "pokeball";
+    case Ressource::demi_capsule:  return "capsule";
     default:                   return "";   // demi-capsule : pas d'image
     }
 }
