@@ -14,10 +14,10 @@ Usine::Usine(Grille& grille, ReseauEnergie& reseau)
     : grille(grille), reseau(reseau),
       extractionFer("R_FER", "Extraction fer", {}, Ressource::fer, 1, 1.0f),
       extractionNoigrumes("R_NOI", "Cueillette noigrumes", {}, Ressource::noigrumes, 1, 1.0f),
-      fonteCapsule("R_CAPSULE", "Demi-capsule",
-                   { { Ressource::fer, 1 } }, Ressource::demi_capsule, 1, 2.0f),
-      presseBouton("R_BOUTON", "Bouton",
-                   { { Ressource::noigrumes, 1 } }, Ressource::bouton, 1, 1.0f),
+      cuissonBouton("R_BOUTON", "Bouton",
+                    { { Ressource::noigrumes, 1 } }, Ressource::bouton, 1, 1.0f),
+      pressageCapsule("R_CAPSULE", "Demi-capsule",
+                      { { Ressource::fer, 1 } }, Ressource::demi_capsule, 1, 2.0f),
       assemblagePokeball("R_POKEBALL", "Pokeball",
                    { { Ressource::demi_capsule, 2 }, { Ressource::bouton, 1 } },
                    Ressource::pokeball, 1, 3.0f),
@@ -111,7 +111,7 @@ void Usine::placerFour(int x, int y) {
     verifierFonds(Cout::FOUR);
 
     auto four = std::make_unique<Four>(nouvelId("FOUR"), &caseValide(x, y), 1.0f,
-                                       fonteCapsule, &reseau);
+                                       cuissonBouton, &reseau);
     four->demarrer();
     machines.push_back(four.get());
     enregistrer(std::move(four), Cout::FOUR);
@@ -121,7 +121,7 @@ void Usine::placerPresse(int x, int y) {
     verifierFonds(Cout::PRESSE);
 
     auto presse = std::make_unique<Presse>(nouvelId("PRESSE"), &caseValide(x, y), 1.0f,
-                                           presseBouton, &reseau);
+                                           pressageCapsule, &reseau);
     presse->demarrer();
     machines.push_back(presse.get());
     enregistrer(std::move(presse), Cout::PRESSE);

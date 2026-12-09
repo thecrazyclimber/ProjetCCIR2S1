@@ -54,6 +54,10 @@ int Machine::getTotalProduit() const {
     return totalProduit;
 }
 
+const Recette& Machine::getRecette() const {
+    return recette;
+}
+
 Ressource Machine::getTypeSortie() const {
     return recette.getSortie();
 }

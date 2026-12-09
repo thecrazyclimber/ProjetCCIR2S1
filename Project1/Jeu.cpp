@@ -155,12 +155,12 @@ void Jeu::construire(sf::Keyboard::Scan touche) {
 
     case Scan::F:
         usine.placerFour(x, y);
-        afficherMessage("Four construit (fer -> demi-capsule, doit prechauffer).", VERT);
+        afficherMessage("Four construit (noigrumes -> bouton, doit prechauffer).", VERT);
         break;
 
     case Scan::P:
         usine.placerPresse(x, y);
-        afficherMessage("Presse construite (noigrumes -> bouton, par lots de 3).", VERT);
+        afficherMessage("Presse construite (fer -> demi-capsule, par lots de 3).", VERT);
         break;
 
     case Scan::A:

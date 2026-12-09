@@ -59,8 +59,8 @@ private:
     // --- Recettes disponibles ---
     Recette extractionFer;
     Recette extractionNoigrumes;
-    Recette fonteCapsule;         // fer -> demi_capsule
-    Recette presseBouton;         // noigrumes -> bouton
+    Recette cuissonBouton;        // Four   : noigrumes -> bouton
+    Recette pressageCapsule;      // Presse : fer -> demi_capsule
     Recette assemblagePokeball;   // 2 demi_capsule + 1 bouton -> pokeball
 
     // --- Économie et statistiques ---

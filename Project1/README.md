@@ -40,7 +40,10 @@ Jeu.hpp / .cpp         Fenêtre, boucle principale, souris, clavier
 main.cpp               Crée un Jeu et le lance
 
 assets/                Images du jeu (64 × 64 px, fond transparent) :
-                       conteneur, four, solaire, pokeball, convoyeur_droite/gauche/bas/haut
+                       bâtiments  : extracteur, four, presse, assembleur, conteneur, boutique,
+                                    solaire, eolienne, batterie, convoyeur_droite/gauche/bas/haut
+                       gisements  : gisement_fer, gisement_noigrumes
+                       ressources : fer, noigrumes, bouton, pokeball (demi-capsule : rond rouge)
 ```
 
 ## Commandes
@@ -50,8 +53,8 @@ Clic gauche sur une case, puis une touche :
 | Touche | Construit | Prix |
 | --- | --- | --- |
 | E | Extracteur (sur un gisement uniquement) | 50 $ |
-| F | Four : fer -> demi-capsule | 80 $ |
-| P | Presse : noigrumes -> bouton | 80 $ |
+| F | Four : noigrumes -> bouton | 80 $ |
+| P | Presse : fer -> demi-capsule | 80 $ |
 | A | Assembleur : 2 demi-capsules + 1 bouton -> Pokéball | 150 $ |
 | C | Conteneur | 20 $ |
 | M | Boutique | 100 $ |

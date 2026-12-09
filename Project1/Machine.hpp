@@ -60,6 +60,7 @@ public:
     int getStockSortie() const;
     int getStockEntree(Ressource res) const;
     int getTotalProduit() const;
+    const Recette& getRecette() const;
     virtual Ressource getTypeSortie() const;
     virtual std::string getEtat() const;     // texte court pour l'affichage
 
