@@ -5,40 +5,46 @@
 #include "Usine.hpp"
 #include "Exceptions.hpp"
 
-//========================================
+//==============================================================
 //    Usine
-//========================================
+//==============================================================
+
 
 Usine::Usine(Grille& grille, ReseauEnergie& reseau)
     : grille(grille), reseau(reseau),
-    extractionFer("R_FER", "Extraction fer", {}, Ressource::fer, 1, 1.0f),
-    extractionNoigrumes("R_NOI", "Cueillette noigrumes", {}, Ressource::noigrumes, 1, 1.0f),
-    fonteCapsule("R_CAPSULE", "Demi-capsule", { { Ressource::fer, 1 } }, Ressource::demi_capsule, 1, 2.0f),
-    presseBouton("R_BOUTON", "Bouton", { { Ressource::noigrumes, 1 } }, Ressource::bouton, 1, 2.0f),
-    assemblagePokeball("R_POKEBALL", "Pokeball",
-        { { Ressource::demi_capsule, 2 },{ Ressource::bouton, 1 } }, Ressource::pokeball, 1, 3.0f),
-    compteurId(0), cycle(0) {}
+      extractionFer("R_FER", "Extraction fer", {}, Ressource::fer, 1, 1.0f),
+      extractionNoigrumes("R_NOI", "Cueillette noigrumes", {}, Ressource::noigrumes, 1, 1.0f),
+      fonteCapsule("R_CAPSULE", "Demi-capsule",
+                   { { Ressource::fer, 1 } }, Ressource::demi_capsule, 1, 2.0f),
+      presseBouton("R_BOUTON", "Bouton",
+                   { { Ressource::noigrumes, 1 } }, Ressource::bouton, 1, 1.0f),
+      assemblagePokeball("R_POKEBALL", "Pokeball",
+                   { { Ressource::demi_capsule, 2 }, { Ressource::bouton, 1 } },
+                   Ressource::pokeball, 1, 3.0f),
+      argent(ARGENT_DE_DEPART), compteurId(0), cycle(0), chiffreAffaires(0) {}
 
 Usine::~Usine() {
-    // On arrête tous les threads AVANT de détruire quoi que ce soit :
+    // On arrête TOUS les threads avant de détruire quoi que ce soit :
     // une machine ne doit pas tourner pendant que sa voisine disparaît.
-    for (Machine* m : machines) m->arreter();
-    for (auto& e : elements) {
-        if (auto* gen = dynamic_cast<Generateur*>(e.get())) {
-            if (gen->getPos() != nullptr) gen->getPos()->liberer();
-        }
-        else if (auto* st = dynamic_cast<Stockage*>(e.get())) {
-            if (st->getPos() != nullptr) st->getPos()->liberer();
-        }
+    for (Machine* m : machines) {
+        m->arreter();
     }
+    // Ensuite, le vector de unique_ptr détruit chaque élément,
+    // et chaque destructeur libère sa case.
 }
 
+
+//--------------------------------------------------------------
+//    Outils internes
+//--------------------------------------------------------------
+
 std::string Usine::nouvelId(const std::string& prefixe) {
-    return prefixe + "_" + std::to_string(++compteurId);
+    compteurId++;
+    return prefixe + "_" + std::to_string(compteurId);
 }
 
 Case& Usine::caseValide(int x, int y) {
-    if (x < 0 || x >= grille.getLargeur() || y < 0 || y >= grille.getLongueur()) {
+    if (!grille.estDansGrille(x, y)) {
         throw std::out_of_range("Case hors de la grille");
     }
     return grille.getCase(x, y);
@@ -51,60 +57,98 @@ Case* Usine::voisine(int x, int y, Direction d) {
     case Direction::BAS:    y++; break;
     case Direction::HAUT:   y--; break;
     }
-    if (x < 0 || x >= grille.getLargeur() || y < 0 || y >= grille.getLongueur()) return nullptr;
+
+    if (!grille.estDansGrille(x, y)) {
+        return nullptr;
+    }
     return &grille.getCase(x, y);
 }
 
+void Usine::verifierFonds(int cout) const {
+    if (argent < cout) {
+        throw FondsInsuffisantsException(cout, argent);
+    }
+}
 
-// ---------- Placement ----------
-// Le constructeur de chaque élément appelle Case::setOccupant(),
-// qui lève CaseOccupeeException si la case est déjà prise.
-// Grâce aux unique_ptr, un objet dont le constructeur a échoué ne fuit pas.
+// Appelé une fois la construction réussie : on paie et on garde l'élément
+void Usine::enregistrer(std::unique_ptr<ElementGrille> element, int cout) {
+    argent -= cout;
+    coutPaye[element.get()] = cout;
+    elements.push_back(std::move(element));
+}
+
+
+//--------------------------------------------------------------
+//    Construction
+//--------------------------------------------------------------
+// Schéma commun :
+//   1. vérifier l'argent (FondsInsuffisantsException) ;
+//   2. construire : le constructeur pose l'élément sur sa case
+//      (CaseOccupeeException si elle est prise) ;
+//   3. payer et enregistrer.
+// Si l'étape 2 lève une exception, le unique_ptr détruit l'objet
+// et le joueur ne paie rien.
 
 void Usine::placerExtracteur(int x, int y) {
+    verifierFonds(Cout::EXTRACTEUR);
+
     Case& c = caseValide(x, y);
     if (!c.aGisement()) {
         throw ProductionImpossibleException("pas de gisement sous cette case");
     }
-    const Recette& r = (c.getGisement() == Ressource::fer) ? extractionFer : extractionNoigrumes;
-    auto ext = std::make_unique<Extracteur>(nouvelId("EXT"), &c, 1.0f, r, &reseau, c.getGisement());
+
+    const Recette& recette = (c.getGisement() == Ressource::fer) ? extractionFer
+                                                                  : extractionNoigrumes;
+
+    auto ext = std::make_unique<Extracteur>(nouvelId("EXT"), &c, 1.0f, recette,
+                                            &reseau, c.getGisement());
     ext->demarrer();
     machines.push_back(ext.get());
-    elements.push_back(std::move(ext));
+    enregistrer(std::move(ext), Cout::EXTRACTEUR);
 }
 
 void Usine::placerFour(int x, int y) {
-    auto four = std::make_unique<Four>(nouvelId("FOUR"), &caseValide(x, y), 1.0f, fonteCapsule, &reseau);
+    verifierFonds(Cout::FOUR);
+
+    auto four = std::make_unique<Four>(nouvelId("FOUR"), &caseValide(x, y), 1.0f,
+                                       fonteCapsule, &reseau);
     four->demarrer();
     machines.push_back(four.get());
-    elements.push_back(std::move(four));
+    enregistrer(std::move(four), Cout::FOUR);
 }
 
 void Usine::placerPresse(int x, int y) {
-    // Une presse est un Four avec une autre recette : noigrumes -> bouton
-    auto presse = std::make_unique<Four>(nouvelId("PRESSE"), &caseValide(x, y), 1.0f, presseBouton, &reseau);
+    verifierFonds(Cout::PRESSE);
+
+    auto presse = std::make_unique<Presse>(nouvelId("PRESSE"), &caseValide(x, y), 1.0f,
+                                           presseBouton, &reseau);
     presse->demarrer();
     machines.push_back(presse.get());
-    elements.push_back(std::move(presse));
+    enregistrer(std::move(presse), Cout::PRESSE);
 }
 
 void Usine::placerAssembleur(int x, int y) {
-    auto ass = std::make_unique<Assembleur>(nouvelId("ASS"), &caseValide(x, y), 2.0f, assemblagePokeball, &reseau);
+    verifierFonds(Cout::ASSEMBLEUR);
+
+    auto ass = std::make_unique<Assembleur>(nouvelId("ASS"), &caseValide(x, y), 1.0f,
+                                            assemblagePokeball, &reseau);
     ass->demarrer();
     machines.push_back(ass.get());
-    elements.push_back(std::move(ass));
+    enregistrer(std::move(ass), Cout::ASSEMBLEUR);
 }
 
 void Usine::placerStockage(int x, int y) {
-    Case& c = caseValide(x, y);
-    auto st = std::make_unique<Stockage>(Ressource::aucun, 50);   // aucun = accepte la 1re ressource reçue
-    c.setOccupant(st.get());                                       // peut lever CaseOccupeeException
-    st->setPos(&c);
+    verifierFonds(Cout::CONTENEUR);
+
+    auto st = std::make_unique<Stockage>(&caseValide(x, y));   // type libre, 50 places
     stockages.push_back(st.get());
-    elements.push_back(std::move(st));
+    enregistrer(std::move(st), Cout::CONTENEUR);
 }
 
 void Usine::placerConvoyeur(int x, int y, Direction d) {
+    verifierFonds(Cout::CONVOYEUR);
+
+    // L'entrée est la case "derrière" le convoyeur, la sortie celle "devant"
     Direction inverse = Direction::GAUCHE;
     switch (d) {
     case Direction::DROITE: inverse = Direction::GAUCHE; break;
@@ -112,73 +156,124 @@ void Usine::placerConvoyeur(int x, int y, Direction d) {
     case Direction::BAS:    inverse = Direction::HAUT;   break;
     case Direction::HAUT:   inverse = Direction::BAS;    break;
     }
-    auto conv = std::make_unique<Convoyeur>(&caseValide(x, y), voisine(x, y, inverse), voisine(x, y, d), d);
+
+    auto conv = std::make_unique<Convoyeur>(&caseValide(x, y),
+                                            voisine(x, y, inverse),
+                                            voisine(x, y, d),
+                                            d);
     convoyeurs.push_back(conv.get());
-    elements.push_back(std::move(conv));
+    enregistrer(std::move(conv), Cout::CONVOYEUR);
 }
 
 void Usine::placerSolaire(int x, int y) {
+    verifierFonds(Cout::SOLAIRE);
+
     auto gen = std::make_unique<Solaire>(nouvelId("SOL"), &caseValide(x, y), &reseau, 10.0f);
     generateurs.push_back(gen.get());
-    elements.push_back(std::move(gen));
+    enregistrer(std::move(gen), Cout::SOLAIRE);
 }
 
 void Usine::placerEolienne(int x, int y) {
+    verifierFonds(Cout::EOLIENNE);
+
     auto gen = std::make_unique<Eolienne>(nouvelId("EOL"), &caseValide(x, y), &reseau, 8.0f);
     generateurs.push_back(gen.get());
-    elements.push_back(std::move(gen));
+    enregistrer(std::move(gen), Cout::EOLIENNE);
 }
 
 void Usine::placerBatterie(int x, int y) {
-    auto gen = std::make_unique<Batterie>(nouvelId("BAT"), &caseValide(x, y), &reseau, 4.0f);
+    verifierFonds(Cout::BATTERIE);
+
+    auto gen = std::make_unique<Batterie>(nouvelId("BAT"), &caseValide(x, y), &reseau, 5.0f);
     generateurs.push_back(gen.get());
-    elements.push_back(std::move(gen));
+    enregistrer(std::move(gen), Cout::BATTERIE);
+}
+
+void Usine::placerBoutique(int x, int y) {
+    verifierFonds(Cout::BOUTIQUE);
+
+    auto boutique = std::make_unique<Boutique>(nouvelId("BOUTIQUE"), &caseValide(x, y));
+    boutiques.push_back(boutique.get());
+    enregistrer(std::move(boutique), Cout::BOUTIQUE);
 }
 
 
-// ---------- Suppression ----------
+//--------------------------------------------------------------
+//    Suppression
+//--------------------------------------------------------------
 
-bool Usine::supprimer(int x, int y) {
+int Usine::supprimer(int x, int y) {
     Case& c = caseValide(x, y);
     ElementGrille* cible = c.getOccupant();
-    if (cible == nullptr) return false;
 
-    // Retire la cible des listes par catégorie
+    if (cible == nullptr) {
+        return -1;
+    }
+
+    // On garde la trace de ce que la cible a produit ou vendu
+    if (auto* m = dynamic_cast<Machine*>(cible)) {
+        m->arreter();
+        productionArchivee[m->getTypeSortie()] += m->getTotalProduit();
+    }
+    if (auto* b = dynamic_cast<Boutique*>(cible)) {
+        int recette = b->encaisser(ventes);
+        argent += recette;
+        chiffreAffaires += recette;
+    }
+
+    // On la retire des listes par catégorie
     auto retirer = [cible](auto& liste) {
         liste.erase(std::remove_if(liste.begin(), liste.end(),
-            [cible](auto* p) { return static_cast<ElementGrille*>(p) == cible; }), liste.end());
-        };
+                        [cible](auto* p) { return static_cast<ElementGrille*>(p) == cible; }),
+                    liste.end());
+    };
     retirer(machines);
     retirer(generateurs);
     retirer(convoyeurs);
     retirer(stockages);
+    retirer(boutiques);
 
-    c.liberer();   // les générateurs et stockages ne libèrent pas leur case eux-mêmes
+    // Remboursement de la moitié du prix
+    int remboursement = coutPaye[cible] / 2;
+    argent += remboursement;
+    coutPaye.erase(cible);
 
-    // Détruire le unique_ptr appelle le destructeur (qui arrête le thread d'une machine)
+    // Détruire le unique_ptr appelle le destructeur, qui libère la case
     elements.erase(std::remove_if(elements.begin(), elements.end(),
-        [cible](const std::unique_ptr<ElementGrille>& e) { return e.get() == cible; }), elements.end());
-    return true;
+                       [cible](const std::unique_ptr<ElementGrille>& e) { return e.get() == cible; }),
+                   elements.end());
+
+    return remboursement;
 }
 
 
-// ---------- Simulation ----------
+//--------------------------------------------------------------
+//    Simulation
+//--------------------------------------------------------------
 
-// Météo simple : le soleil suit un cycle jour/nuit, le vent varie au hasard
+// Météo : le soleil suit un cycle jour / nuit, le vent varie au hasard
 void Usine::majMeteo() {
     const float pi = 3.14159265f;
+
     float soleil = std::sin(2.0f * pi * (cycle % 300) / 300.0f);   // un "jour" = 300 cycles (30 s)
-    if (soleil < 0.0f) soleil = 0.0f;                                // nuit
+    if (soleil < 0.0f) {
+        soleil = 0.0f;                                              // nuit
+    }
+
     float vent = 0.3f + 0.7f * (std::rand() % 100) / 100.0f;
 
     for (Generateur* g : generateurs) {
-        if (auto* s = dynamic_cast<Solaire*>(g)) s->setRendementMeteo(soleil);
-        else if (auto* e = dynamic_cast<Eolienne*>(g)) e->setRendementMeteo(vent);
+        if (auto* s = dynamic_cast<Solaire*>(g)) {
+            s->setRendementMeteo(soleil);
+        }
+        else if (auto* e = dynamic_cast<Eolienne*>(g)) {
+            e->setRendementMeteo(vent);
+        }
     }
 }
 
-// Un conteneur récupère directement la production des machines qui le touchent
-// (haut, bas, gauche, droite) : 1 produit par machine voisine et par cycle.
+// Un conteneur récupère directement la production des machines qui le touchent :
+// 1 produit par machine voisine et par cycle.
 void Usine::collecterProductionVoisine(Stockage* st) {
     Case* pos = st->getPos();
     if (pos == nullptr) return;
@@ -186,6 +281,7 @@ void Usine::collecterProductionVoisine(Stockage* st) {
     for (Direction d : { Direction::HAUT, Direction::BAS, Direction::GAUCHE, Direction::DROITE }) {
         Case* c = voisine(pos->getX(), pos->getY(), d);
         if (c == nullptr) continue;
+
         auto* machine = dynamic_cast<Machine*>(c->getOccupant());
         if (machine == nullptr || machine->getStockSortie() <= 0) continue;
 
@@ -200,27 +296,156 @@ void Usine::collecterProductionVoisine(Stockage* st) {
     }
 }
 
+// Un conteneur dépose son contenu chez ses voisins qui en veulent :
+//   - une machine dont c'est un ingrédient ;
+//   - une boutique (vente) ;
+//   - un convoyeur vide qui part du conteneur.
+// 1 ressource par voisin et par cycle.
+void Usine::deposerChezVoisins(Stockage* st) {
+    Case* pos = st->getPos();
+    if (pos == nullptr) return;
+
+    for (Direction d : { Direction::HAUT, Direction::BAS, Direction::GAUCHE, Direction::DROITE }) {
+        if (st->getStockage() <= 0) return;   // plus rien à donner
+
+        Case* c = voisine(pos->getX(), pos->getY(), d);
+        if (c == nullptr || c->getOccupant() == nullptr) continue;
+
+        ElementGrille* voisin = c->getOccupant();
+        Ressource res = st->getTypeRessource();
+        bool donne = false;
+
+        if (auto* machine = dynamic_cast<Machine*>(voisin)) {
+            donne = machine->recevoir(res, 1);   // refusé si ce n'est pas un ingrédient
+        }
+        else if (auto* boutique = dynamic_cast<Boutique*>(voisin)) {
+            donne = boutique->vendre(res, 1);
+        }
+        else if (auto* conv = dynamic_cast<Convoyeur*>(voisin)) {
+            if (conv->getEntree() == pos) {      // seulement s'il part du conteneur
+                donne = conv->charger(res);
+            }
+        }
+
+        if (donne) {
+            st->retirer(res, 1);
+        }
+    }
+}
+
+void Usine::encaisserVentes() {
+    for (Boutique* b : boutiques) {
+        int recette = b->encaisser(ventes);
+        argent += recette;
+        chiffreAffaires += recette;
+    }
+}
+
+// Toutes les secondes, on note la production totale (on garde 30 s d'historique)
+void Usine::releverProduction() {
+    Releve r;
+    r.cycle = cycle;
+    for (Ressource res : { Ressource::fer, Ressource::noigrumes, Ressource::demi_capsule,
+                           Ressource::bouton, Ressource::pokeball }) {
+        r.totaux[res] = totalProduit(res);
+    }
+
+    historique.push_back(r);
+    if (historique.size() > 31) {
+        historique.pop_front();
+    }
+}
+
 void Usine::avancerCycle() {
-    if (cycle % 20 == 0) majMeteo();   // la météo change toutes les 2 s
+    if (cycle % 20 == 0) {
+        majMeteo();                       // la météo change toutes les 2 s
+    }
+
+    // 1. Énergie
     reseau.reinitialiserCycle();
-    for (Generateur* g : generateurs) g->produire();
-    for (Stockage* s : stockages) collecterProductionVoisine(s);
-    for (Convoyeur* c : convoyeurs) c->transferer();
+    for (Generateur* g : generateurs) {
+        g->produire();
+    }
+
+    // 2. Conteneurs
+    for (Stockage* s : stockages) {
+        collecterProductionVoisine(s);
+        deposerChezVoisins(s);
+    }
+
+    // 3. Transport
+    for (Convoyeur* c : convoyeurs) {
+        c->transferer();
+    }
+
+    // 4. Ventes et statistiques
+    encaisserVentes();
+    if (cycle % 10 == 0) {
+        releverProduction();
+    }
+
     cycle++;
 }
+
+
+//--------------------------------------------------------------
+//    Informations
+//--------------------------------------------------------------
 
 int Usine::getCycle() const {
     return cycle;
 }
 
-int Usine::totalEnStock(Ressource r) const {
-    int total = 0;
-    for (const Stockage* s : stockages) {
-        if (s->getTypeRessource() == r) total += s->getStockage();
-    }
-    return total;
+int Usine::getArgent() const {
+    return argent;
 }
 
 int Usine::getNbElements() const {
     return static_cast<int>(elements.size());
+}
+
+const ReseauEnergie& Usine::getReseau() const {
+    return reseau;
+}
+
+int Usine::totalProduit(Ressource r) const {
+    int total = 0;
+
+    auto it = productionArchivee.find(r);
+    if (it != productionArchivee.end()) {
+        total = it->second;
+    }
+
+    for (const Machine* m : machines) {
+        if (m->getTypeSortie() == r) {
+            total += m->getTotalProduit();
+        }
+    }
+    return total;
+}
+
+int Usine::totalVendu(Ressource r) const {
+    auto it = ventes.find(r);
+    return (it == ventes.end()) ? 0 : it->second;
+}
+
+int Usine::getChiffreAffaires() const {
+    return chiffreAffaires;
+}
+
+float Usine::cadenceParMinute(Ressource r) const {
+    if (historique.size() < 2) {
+        return 0.0f;
+    }
+
+    const Releve& debut = historique.front();
+    const Releve& fin = historique.back();
+
+    float secondes = (fin.cycle - debut.cycle) * 0.1f;   // 1 cycle = 100 ms
+    if (secondes <= 0.0f) {
+        return 0.0f;
+    }
+
+    int produit = fin.totaux.at(r) - debut.totaux.at(r);
+    return produit / secondes * 60.0f;
 }

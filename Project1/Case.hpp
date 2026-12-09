@@ -1,63 +1,43 @@
 #pragma once
+#include "Types.hpp"
+#include "ElementGrille.hpp"
 
-enum class Elem {
-    RESS_NAT,
-    MACHINE,
-    GENERATEUR,
-    CONVOYEUR,
-    CONTENEUR,
-    VIDE
-};
-
-enum class Ressource {
-    aucun,         // Si rien
-    noigrumes,      // Ressource naturelle
-    fer,            // Ressource naturelle
-    demi_capsule,   // Produit intermédiaire
-    bouton,         // Produit intermédiaire
-    pokeball        // Produit fini
-};
-
-
-
-
-// Classe mère abstraite de tout ce qui peut occuper une case
-class ElementGrille {
-public:
-    virtual ~ElementGrille() = default;
-    virtual Elem getTypeElem() const = 0;
-};
-
-
+//==============================================================
+//    Case.hpp
+//    Une case de la grille : sa position, un gisement éventuel
+//    et l'élément posé dessus.
+//==============================================================
 
 class Case {
 private:
     int x;
     int y;
-    Ressource gisement;   // ressource naturelle sous la case, ou rien
-    Elem type;                           // type de l'occupant (VIDE si aucun)
-    ElementGrille* occupant;
+    Ressource gisement;         // ressource naturelle sous la case, ou aucun
+    Elem type;                  // ce qu'on voit sur la case (déduit, jamais saisi à la main)
+    ElementGrille* occupant;    // nullptr si rien n'est posé
+
+    Elem typeSansOccupant() const;   // RESS_NAT si gisement, sinon VIDE
 
 public:
     Case();
-    Case(int x, int y);                        // case sans gisement
-    Case(int x, int y, Ressource gisement);    // case avec gisement
-    Case(int X, int Y, ElementGrille* occ);
+    Case(int x, int y);                         // case vide
+    Case(int x, int y, Ressource gisement);     // case avec gisement
+    Case(int x, int y, ElementGrille* occ);     // case occupée
 
+    // --- Lecture ---
     int getX() const;
     int getY() const;
     ElementGrille* getOccupant() const;
     Elem getTypeElem() const;
-    Ressource getGisement() const;     // à n'appeler que si aGisement() est vrai
-
+    Ressource getGisement() const;
     bool aGisement() const;
 
+    // --- Modification ---
     void setX(int);
     void setY(int);
-    void setType(Elem);
     void setGisement(Ressource);
-    void setOccupant(ElementGrille* elem);   // déduit le type via elem->getTypeElem()
+    void setOccupant(ElementGrille* elem);   // lève CaseOccupeeException si la case est prise
+    void liberer();                          // retire l'occupant, le gisement reste
 
-    void liberer();                          // occupant = nullptr, type = VIDE ; le gisement reste
-    void print();
+    void print() const;                      // affichage console (1 caractère)
 };

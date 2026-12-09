@@ -1,20 +1,23 @@
 #include "Convoyeur.hpp"
-#include "Stokage.hpp"
+#include "Stockage.hpp"
 #include "Machine.hpp"
+#include "Boutique.hpp"
 
-//========================================
+//==============================================================
 //    Convoyeur
-//========================================
-// Un convoyeur transporte UNE ressource à la fois :
-//  - s'il est vide, il prend 1 ressource sur sa case d'entrée ;
-//  - s'il est chargé, il essaie de la déposer sur sa case de sortie.
-// L'entrée et la sortie peuvent être un Stockage, une Machine ou un autre Convoyeur.
+//==============================================================
+// - S'il est vide, il prend 1 ressource sur sa case d'entrée ;
+// - s'il est chargé, il essaie de la déposer sur sa case de sortie.
+// L'entrée peut être un Stockage, une Machine ou un autre Convoyeur.
+// La sortie peut être un Stockage, une Machine, une Boutique ou un Convoyeur.
+
 
 Convoyeur::Convoyeur(Case* pos, Case* e, Case* s, Direction d)
     : pos(pos), entree(e), sortie(s), direction(d),
-    ressourceEnTransit(Ressource::aucun), occupe(false) {
+      ressourceEnTransit(Ressource::aucun), occupe(false) {
+
     if (pos != nullptr) {
-        pos->setOccupant(this);   // le convoyeur se pose sur sa case
+        pos->setOccupant(this);   // se pose sur sa case (peut lever CaseOccupeeException)
     }
 }
 
@@ -24,40 +27,64 @@ Convoyeur::~Convoyeur() {
     }
 }
 
+
+// ---------- Informations ----------
+
 Elem Convoyeur::getTypeElem() const {
     return Elem::CONVOYEUR;
 }
+
 Case* Convoyeur::getPos() const {
     return pos;
 }
+
 Case* Convoyeur::getEntree() const {
     return entree;
 }
+
 Case* Convoyeur::getSortie() const {
     return sortie;
 }
+
 Direction Convoyeur::getDirection() const {
     return direction;
 }
+
 bool Convoyeur::estOccupe() const {
     return occupe;
 }
+
 Ressource Convoyeur::getRessourceEnTransit() const {
     return ressourceEnTransit;
 }
 
+
+// ---------- Modification ----------
+
 void Convoyeur::setEntree(Case* c) {
     entree = c;
 }
+
 void Convoyeur::setSortie(Case* c) {
     sortie = c;
 }
+
 void Convoyeur::setDirection(Direction d) {
     direction = d;
 }
 
+bool Convoyeur::charger(Ressource res) {
+    if (occupe || res == Ressource::aucun) return false;
 
-// Prend 1 ressource sur la case c (stockage, machine ou convoyeur)
+    ressourceEnTransit = res;
+    occupe = true;
+    return true;
+}
+
+
+// ---------- Transport ----------
+
+// Prend 1 ressource sur la case c
 bool Convoyeur::prendreDepuis(Case* c) {
     if (c == nullptr || c->getOccupant() == nullptr) return false;
     ElementGrille* occ = c->getOccupant();
@@ -98,12 +125,11 @@ bool Convoyeur::deposerVers(Case* c) {
     else if (auto* machine = dynamic_cast<Machine*>(occ)) {
         return machine->recevoir(ressourceEnTransit, 1);
     }
+    else if (auto* boutique = dynamic_cast<Boutique*>(occ)) {
+        return boutique->vendre(ressourceEnTransit, 1);
+    }
     else if (auto* suivant = dynamic_cast<Convoyeur*>(occ)) {
-        if (!suivant->occupe) {
-            suivant->ressourceEnTransit = ressourceEnTransit;
-            suivant->occupe = true;
-            return true;
-        }
+        return suivant->charger(ressourceEnTransit);
     }
     return false;
 }

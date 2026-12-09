@@ -1,12 +1,11 @@
 #pragma once
 #include "Case.hpp"
 
-enum class Direction {
-    DROITE,
-    BAS,
-    GAUCHE,
-    HAUT
-};
+//==============================================================
+//    Convoyeur.hpp
+//    Transporte UNE ressource à la fois, de sa case d'entrée
+//    vers sa case de sortie.
+//==============================================================
 
 class Convoyeur : public ElementGrille {
 private:
@@ -24,6 +23,7 @@ public:
     Convoyeur(Case* pos, Case* e, Case* s, Direction d);
     ~Convoyeur() override;
 
+    // --- Informations ---
     Elem getTypeElem() const override;
     Case* getPos() const;
     Case* getEntree() const;
@@ -32,9 +32,11 @@ public:
     bool estOccupe() const;
     Ressource getRessourceEnTransit() const;
 
+    // --- Modification ---
     void setEntree(Case*);
     void setSortie(Case*);
     void setDirection(Direction);
 
-    bool transferer();
+    bool charger(Ressource res);     // un conteneur voisin pose une ressource dessus
+    bool transferer();               // une étape de transport
 };

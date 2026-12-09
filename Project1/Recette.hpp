@@ -1,13 +1,20 @@
 #pragma once
-#include <string>
 #include <map>
-#include "Case.hpp"
+#include <string>
+#include "Types.hpp"
+
+//==============================================================
+//    Recette.hpp
+//    Ce qu'une machine consomme et ce qu'elle produit.
+//    Le constructeur lève RecetteInvalideException si la recette
+//    est incohérente.
+//==============================================================
 
 class Recette {
 private:
     std::string id;
     std::string nom;
-    std::map<Ressource, int> entrees;
+    std::map<Ressource, int> entrees;   // ingrédient -> quantité
     Ressource sortie;
     int quantiteSortie;
     float energieRequise;
@@ -15,9 +22,9 @@ private:
 public:
     Recette() = default;
     Recette(std::string id, std::string nom,
-        std::map<Ressource, int> entrees,
-        Ressource sortie, int quantiteSortie,
-        float energieRequise = 0.0f);
+            std::map<Ressource, int> entrees,
+            Ressource sortie, int quantiteSortie,
+            float energieRequise = 0.0f);
 
     const std::string& getId() const;
     const std::string& getNom() const;
