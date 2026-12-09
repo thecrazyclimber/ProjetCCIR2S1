@@ -15,6 +15,7 @@ private:
     Direction direction;
     Ressource ressourceEnTransit;
     bool occupe;
+    bool recuCeCycle;    // l'objet est arrivé pendant ce cycle : il ne repart qu'au suivant
 
     bool prendreDepuis(Case* c);     // récupère 1 ressource sur la case d'entrée
     bool deposerVers(Case* c);       // dépose la ressource sur la case de sortie
@@ -37,6 +38,7 @@ public:
     void setSortie(Case*);
     void setDirection(Direction);
 
-    bool charger(Ressource res);     // un conteneur voisin pose une ressource dessus
-    bool transferer();               // une étape de transport
+    bool charger(Ressource res);     // un voisin pose une ressource dessus
+    void nouveauCycle();             // autorise de nouveau l'objet à avancer
+    bool transferer();               // une étape de transport (1 case par cycle au maximum)
 };

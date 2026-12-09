@@ -31,6 +31,15 @@
     <ClCompile Include="Usine.cpp">
       <Filter>CPP</Filter>
     </ClCompile>
+    <ClCompile Include="Affichage.cpp">
+      <Filter>CPP</Filter>
+    </ClCompile>
+    <ClCompile Include="Boutique.cpp">
+      <Filter>CPP</Filter>
+    </ClCompile>
+    <ClCompile Include="Jeu.cpp">
+      <Filter>CPP</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Machine.hpp">
@@ -51,9 +60,6 @@
     <ClInclude Include="Recette.hpp">
       <Filter>hpp</Filter>
     </ClInclude>
-    <ClInclude Include="Stokage.hpp">
-      <Filter>hpp</Filter>
-    </ClInclude>
     <ClInclude Include="ReseauEnergie.hpp">
       <Filter>hpp</Filter>
     </ClInclude>
@@ -64,6 +70,24 @@
       <Filter>hpp</Filter>
     </ClInclude>
     <ClInclude Include="Usine.hpp">
+      <Filter>hpp</Filter>
+    </ClInclude>
+    <ClInclude Include="Affichage.hpp">
+      <Filter>hpp</Filter>
+    </ClInclude>
+    <ClInclude Include="Boutique.hpp">
+      <Filter>hpp</Filter>
+    </ClInclude>
+    <ClInclude Include="ElementGrille.hpp">
+      <Filter>hpp</Filter>
+    </ClInclude>
+    <ClInclude Include="Jeu.hpp">
+      <Filter>hpp</Filter>
+    </ClInclude>
+    <ClInclude Include="Stockage.hpp">
+      <Filter>hpp</Filter>
+    </ClInclude>
+    <ClInclude Include="Types.hpp">
       <Filter>hpp</Filter>
     </ClInclude>
   </ItemGroup>

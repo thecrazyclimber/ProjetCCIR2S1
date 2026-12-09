@@ -159,22 +159,30 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Affichage.hpp" />
+    <ClInclude Include="Boutique.hpp" />
     <ClInclude Include="Case.hpp" />
     <ClInclude Include="Convoyeur.hpp" />
+    <ClInclude Include="ElementGrille.hpp" />
     <ClInclude Include="Exceptions.hpp" />
     <ClInclude Include="Generateur.hpp" />
     <ClInclude Include="Grille.hpp" />
+    <ClInclude Include="Jeu.hpp" />
     <ClInclude Include="Machine.hpp" />
     <ClInclude Include="Recette.hpp" />
     <ClInclude Include="ReseauEnergie.hpp" />
-    <ClInclude Include="Stokage.hpp" />
+    <ClInclude Include="Stockage.hpp" />
+    <ClInclude Include="Types.hpp" />
     <ClInclude Include="Usine.hpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Affichage.cpp" />
+    <ClCompile Include="Boutique.cpp" />
     <ClCompile Include="Case.cpp" />
     <ClCompile Include="Convoyeur.cpp" />
     <ClCompile Include="Generateur.cpp" />
     <ClCompile Include="Grille.cpp" />
+    <ClCompile Include="Jeu.cpp" />
     <ClCompile Include="Machine.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Recette.cpp" />

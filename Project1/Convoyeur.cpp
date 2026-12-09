@@ -10,11 +10,15 @@
 // - s'il est chargé, il essaie de la déposer sur sa case de sortie.
 // L'entrée peut être un Stockage, une Machine ou un autre Convoyeur.
 // La sortie peut être un Stockage, une Machine, une Boutique ou un Convoyeur.
+//
+// Règle de synchronisation : un objet avance d'UNE case par cycle au maximum.
+// Sans elle, les convoyeurs étant mis à jour l'un après l'autre, un objet
+// pouvait traverser tout un tapis pendant un seul cycle, donc sans être dessiné.
 
 
 Convoyeur::Convoyeur(Case* pos, Case* e, Case* s, Direction d)
     : pos(pos), entree(e), sortie(s), direction(d),
-      ressourceEnTransit(Ressource::aucun), occupe(false) {
+      ressourceEnTransit(Ressource::aucun), occupe(false), recuCeCycle(false) {
 
     if (pos != nullptr) {
         pos->setOccupant(this);   // se pose sur sa case (peut lever CaseOccupeeException)
@@ -78,7 +82,12 @@ bool Convoyeur::charger(Ressource res) {
 
     ressourceEnTransit = res;
     occupe = true;
+    recuCeCycle = true;   // il ne repartira qu'au prochain cycle
     return true;
+}
+
+void Convoyeur::nouveauCycle() {
+    recuCeCycle = false;
 }
 
 
@@ -104,7 +113,8 @@ bool Convoyeur::prendreDepuis(Case* c) {
         }
     }
     else if (auto* precedent = dynamic_cast<Convoyeur*>(occ)) {
-        if (precedent->occupe) {
+        // On ne prend pas un objet que le convoyeur précédent vient de recevoir
+        if (precedent->occupe && !precedent->recuCeCycle) {
             ressourceEnTransit = precedent->ressourceEnTransit;
             precedent->ressourceEnTransit = Ressource::aucun;
             precedent->occupe = false;
@@ -139,9 +149,14 @@ bool Convoyeur::transferer() {
     if (!occupe) {
         if (prendreDepuis(entree)) {
             occupe = true;
+            recuCeCycle = true;   // pris ce cycle : il repartira au prochain
             return true;
         }
         return false;
+    }
+
+    if (recuCeCycle) {
+        return false;             // arrivé ce cycle : on attend le suivant
     }
 
     if (deposerVers(sortie)) {

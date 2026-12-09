@@ -367,18 +367,23 @@ void Usine::avancerCycle() {
         g->produire();
     }
 
-    // 2. Conteneurs
+    // 2. Nouveau cycle pour les convoyeurs : chaque objet pourra avancer d'une case
+    for (Convoyeur* c : convoyeurs) {
+        c->nouveauCycle();
+    }
+
+    // 3. Conteneurs
     for (Stockage* s : stockages) {
         collecterProductionVoisine(s);
         deposerChezVoisins(s);
     }
 
-    // 3. Transport
+    // 4. Transport
     for (Convoyeur* c : convoyeurs) {
         c->transferer();
     }
 
-    // 4. Ventes et statistiques
+    // 5. Ventes et statistiques
     encaisserVentes();
     if (cycle % 10 == 0) {
         releverProduction();
