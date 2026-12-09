@@ -174,7 +174,7 @@ void Machine::boucleProduction() {
         energieEtape = 0.0f;
         etapeProduction();   // appel virtuel : chaque machine fait SON travail
         consoDerniereEtape = energieEtape;   // publié pour l'affichage
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        std::this_thread::sleep_for(std::chrono::milliseconds(250));
     }
 }
 

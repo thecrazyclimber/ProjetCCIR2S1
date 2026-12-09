@@ -28,7 +28,7 @@ private:
     sf::Clock horlogeCycle;     // temps depuis le dernier cycle de simulation
     sf::Clock horlogeMessage;   // temps depuis le dernier message
 
-    static constexpr int DUREE_CYCLE_MS = 100;     // un cycle toutes les 100 ms
+    static constexpr int DUREE_CYCLE_MS = 250;     // un cycle toutes les 250 ms
     static constexpr int DUREE_MESSAGE_MS = 4000;  // un message reste 4 s
 
     void creerGisements();
