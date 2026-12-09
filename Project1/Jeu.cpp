@@ -1,4 +1,5 @@
 #include <optional>
+#include <cmath>
 #include "Jeu.hpp"
 #include "Exceptions.hpp"
 
@@ -8,10 +9,10 @@
 
 namespace {
     // Couleurs des messages du bandeau
-    const sf::Color VERT   = sf::Color(120, 220, 120);
-    const sf::Color ROUGE  = sf::Color(255, 90, 90);
+    const sf::Color VERT = sf::Color(120, 220, 120);
+    const sf::Color ROUGE = sf::Color(255, 90, 90);
     const sf::Color ORANGE = sf::Color(255, 170, 60);
-    const sf::Color GRIS   = sf::Color(180, 180, 180);
+    const sf::Color GRIS = sf::Color(180, 180, 180);
 
     const std::string AIDE = "Cliquez sur une case, puis appuyez sur une touche pour construire.";
 }
@@ -19,8 +20,8 @@ namespace {
 
 Jeu::Jeu()
     : usine(grille, reseau),
-      fenetre(Affichage::modeFenetre(), "Simulateur Pokeball"),
-      affichage(fenetre) {
+    fenetre(Affichage::modeFenetre(), "Simulateur Pokeball"),
+    affichage(fenetre) {
 
     fenetre.setFramerateLimit(60);
     creerGisements();
@@ -36,7 +37,7 @@ void Jeu::creerGisements() {
                 grille.getCase(x, y).setGisement(r);
             }
         }
-    };
+        };
 
     // Attention : tous les x doivent rester < LARGEUR et tous les y < LONGUEUR (Grille.hpp)
     zone(2, 2, 5, 4, Ressource::fer);
@@ -129,6 +130,9 @@ void Jeu::traiterEvenements() {
         if (event->is<sf::Event::Closed>()) {
             fenetre.close();
         }
+        else if (const auto* redim = event->getIf<sf::Event::Resized>()) {
+            adapterVue(redim->size);
+        }
         else if (const auto* clic = event->getIf<sf::Event::MouseButtonPressed>()) {
             traiterClic(*clic);
         }
@@ -138,20 +142,51 @@ void Jeu::traiterEvenements() {
     }
 }
 
+// Fenêtre redimensionnée ou plein écran : le jeu garde toujours la même
+// taille "logique" et ses proportions. Il est agrandi autant que possible,
+// et des bandes de couleur de fond comblent le reste (comme un film en 16/9).
+void Jeu::adapterVue(sf::Vector2u tailleFenetre) {
+    const float largeurJeu = Affichage::LARGEUR_GRILLE + Affichage::LARGEUR_PANNEAU;
+    const float hauteurJeu = Affichage::HAUTEUR_GRILLE + Affichage::HAUTEUR_BANDEAU;
+
+    const float rapportFenetre = static_cast<float>(tailleFenetre.x) / tailleFenetre.y;
+    const float rapportJeu = largeurJeu / hauteurJeu;
+
+    // Partie de la fenêtre (entre 0 et 1) où l'on dessine le jeu
+    sf::FloatRect zone({ 0.f, 0.f }, { 1.f, 1.f });
+    if (rapportFenetre > rapportJeu) {
+        // fenêtre trop large : bandes à gauche et à droite
+        zone.size.x = rapportJeu / rapportFenetre;
+        zone.position.x = (1.f - zone.size.x) / 2.f;
+    }
+    else {
+        // fenêtre trop haute : bandes en haut et en bas
+        zone.size.y = rapportFenetre / rapportJeu;
+        zone.position.y = (1.f - zone.size.y) / 2.f;
+    }
+
+    sf::View vue(sf::FloatRect({ 0.f, 0.f }, { largeurJeu, hauteurJeu }));
+    vue.setViewport(zone);
+    fenetre.setView(vue);
+}
+
 // Clic gauche : sur le bouton "Carte vierge", ou sur une case de la grille
 void Jeu::traiterClic(const sf::Event::MouseButtonPressed& clic) {
     if (clic.button != sf::Mouse::Button::Left) {
         return;
     }
 
-    sf::Vector2f souris = { static_cast<float>(clic.position.x), static_cast<float>(clic.position.y) };
+    // Pixels de l'écran -> coordonnées du jeu (tient compte de l'agrandissement)
+    sf::Vector2f souris = fenetre.mapPixelToCoords(clic.position);
     if (Affichage::boutonCarteVierge().contains(souris)) {
         carteVierge();
         return;
     }
 
-    int x = static_cast<int>(clic.position.x / Affichage::TAILLE_CASE);
-    int y = static_cast<int>(clic.position.y / Affichage::TAILLE_CASE);
+    // floor et non un simple cast : un clic dans la bande noire à gauche
+    // donne x = -1 (hors grille) au lieu de 0
+    int x = static_cast<int>(std::floor(souris.x / Affichage::TAILLE_CASE));
+    int y = static_cast<int>(std::floor(souris.y / Affichage::TAILLE_CASE));
 
     if (grille.estDansGrille(x, y)) {
         ui.selX = x;
@@ -209,7 +244,7 @@ void Jeu::construire(sf::Keyboard::Scan touche) {
 
     switch (touche) {
 
-    // --- Machines ---
+        // --- Machines ---
     case Scan::E:
         usine.placerExtracteur(x, y);
         afficherMessage("Extracteur construit.", VERT);
@@ -225,23 +260,23 @@ void Jeu::construire(sf::Keyboard::Scan touche) {
         afficherMessage("Presse construite (noigrumes -> demi-capsule, par lots de 3).", VERT);
         break;
 
-    case Scan::A:
+    case Scan::Q:
         usine.placerAssembleur(x, y);
         afficherMessage("Assembleur construit (2 demi-capsules + 1 bouton -> Pokeball).", VERT);
         break;
 
-    // --- Stockage et vente ---
+        // --- Stockage et vente ---
     case Scan::C:
         usine.placerStockage(x, y);
         afficherMessage("Conteneur construit.", VERT);
         break;
 
-    case Scan::M:
+    case Scan::Semicolon:
         usine.placerBoutique(x, y);
         afficherMessage("Boutique construite : elle vend tout ce qu'on lui apporte.", VERT);
         break;
 
-    // --- Énergie ---
+        // --- Énergie ---
     case Scan::S:
         usine.placerSolaire(x, y);
         afficherMessage("Panneau solaire construit.", VERT);
@@ -257,13 +292,13 @@ void Jeu::construire(sf::Keyboard::Scan touche) {
         afficherMessage("Batterie construite.", VERT);
         break;
 
-    // --- Convoyeurs ---
+        // --- Convoyeurs ---
     case Scan::Right: poserConvoyeur(Direction::DROITE); break;
     case Scan::Left:  poserConvoyeur(Direction::GAUCHE); break;
     case Scan::Down:  poserConvoyeur(Direction::BAS);    break;
     case Scan::Up:    poserConvoyeur(Direction::HAUT);   break;
 
-    // --- Suppression ---
+        // --- Suppression ---
     case Scan::Delete:
     case Scan::Backspace:
         supprimerSelection();

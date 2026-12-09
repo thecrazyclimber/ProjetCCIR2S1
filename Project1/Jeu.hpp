@@ -37,6 +37,7 @@ private:
 
     // --- Actions du joueur ---
     void traiterEvenements();
+    void adapterVue(sf::Vector2u tailleFenetre);   // garde les proportions quand on redimensionne
     void traiterClic(const sf::Event::MouseButtonPressed& clic);   // grille ou bouton
     void traiterTouche(sf::Keyboard::Scan touche);
     void construire(sf::Keyboard::Scan touche);    // peut lever une exception
