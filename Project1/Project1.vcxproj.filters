@@ -98,5 +98,13 @@
     <Filter Include="CPP">
       <UniqueIdentifier>{d67fa0ff-dd0e-4308-b25b-fc1528f30e6a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="readme">
+      <UniqueIdentifier>{af724d82-712c-46ea-8295-25b1ef26f2b7}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md">
+      <Filter>readme</Filter>
+    </None>
   </ItemGroup>
 </Project>

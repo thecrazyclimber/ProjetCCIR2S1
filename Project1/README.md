@@ -38,6 +38,9 @@ Usine.hpp / .cpp       Possède les éléments, construit, supprime,
 Affichage.hpp / .cpp   Dessin de la grille et du bandeau
 Jeu.hpp / .cpp         Fenêtre, boucle principale, souris, clavier
 main.cpp               Crée un Jeu et le lance
+
+assets/                Images du jeu (64 × 64 px, fond transparent) :
+                       conteneur, four, solaire, pokeball, convoyeur_droite/gauche/bas/haut
 ```
 
 ## Commandes
@@ -83,8 +86,17 @@ Espace : pause. Échap : quitter. Argent de départ : 1000 $.
 
 Elles sont toutes attrapées dans `Jeu::traiterTouche` et affichées en rouge dans le bandeau.
 
+## Images
+
+`Affichage` charge les images de `assets/` au lancement. Un élément sans image
+(ou dont l'image est introuvable) est dessiné en couleur avec sa lettre : le jeu
+fonctionne même sans le dossier. Pour ajouter une image, la déposer dans `assets/`,
+ajouter son nom dans `Affichage::chargerTextures()` et l'associer à un élément
+dans `Affichage::textureElement()`.
+
 ## Compiler
 
 - **Visual Studio** : ajouter tous les `.hpp` et `.cpp` de ce dossier au projet (C++17, SFML 3).
+  Le dossier `assets/` doit être à côté du `.vcxproj` (c'est le répertoire de travail par défaut).
   Retirer les anciens fichiers `Stokage.hpp`, `Correct_Classe.hpp` et `classe.h`.
 - **Ligne de commande** : `make` (voir le `Makefile`).

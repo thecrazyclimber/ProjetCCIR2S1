@@ -13,12 +13,75 @@ Affichage::Affichage(sf::RenderWindow& fenetre)
     // Police Windows, sinon Linux ; sans police, le jeu marche mais sans texte
     policeOK = police.openFromFile("C:/Windows/Fonts/arial.ttf")
             || police.openFromFile("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf");
+
+    chargerTextures();
 }
 
 sf::VideoMode Affichage::modeFenetre() {
     unsigned largeur = static_cast<unsigned>(LARGEUR * TAILLE_CASE);
     unsigned hauteur = static_cast<unsigned>(LONGUEUR * TAILLE_CASE + HAUTEUR_BANDEAU);
     return sf::VideoMode({ largeur, hauteur });
+}
+
+
+//--------------------------------------------------------------
+//    Images
+//--------------------------------------------------------------
+
+// Charge toutes les images de assets/ ; une image absente est simplement ignorée
+void Affichage::chargerTextures() {
+    const std::string noms[] = {
+        "conteneur", "four", "solaire", "pokeball",
+        "convoyeur_droite", "convoyeur_gauche", "convoyeur_bas", "convoyeur_haut"
+    };
+
+    for (const std::string& nom : noms) {
+        sf::Texture texture;
+        if (texture.loadFromFile("assets/" + nom + ".png")) {
+            texture.setSmooth(true);   // adoucit la réduction de 64 px à la taille d'une case
+            textures.emplace(nom, std::move(texture));
+        }
+    }
+}
+
+const sf::Texture* Affichage::chercherTexture(const std::string& nom) const {
+    auto it = textures.find(nom);
+    if (it == textures.end()) {
+        return nullptr;
+    }
+    return &it->second;
+}
+
+// Quelle image pour cet élément ? (nullptr : il sera dessiné en couleur)
+const sf::Texture* Affichage::textureElement(const ElementGrille* e) const {
+    if (e == nullptr) {
+        return nullptr;
+    }
+
+    if (auto* conv = dynamic_cast<const Convoyeur*>(e)) {
+        switch (conv->getDirection()) {
+        case Direction::DROITE: return chercherTexture("convoyeur_droite");
+        case Direction::GAUCHE: return chercherTexture("convoyeur_gauche");
+        case Direction::BAS:    return chercherTexture("convoyeur_bas");
+        case Direction::HAUT:   return chercherTexture("convoyeur_haut");
+        }
+    }
+    if (dynamic_cast<const Stockage*>(e)) return chercherTexture("conteneur");
+    if (dynamic_cast<const Four*>(e))     return chercherTexture("four");
+    if (dynamic_cast<const Solaire*>(e))  return chercherTexture("solaire");
+
+    return nullptr;
+}
+
+// Dessine une image carrée de "taille" pixels, coin haut-gauche en (x, y)
+void Affichage::dessinerImage(const sf::Texture& texture, float x, float y, float taille) {
+    sf::Sprite sprite(texture);
+
+    float echelle = taille / static_cast<float>(texture.getSize().x);
+    sprite.setScale({ echelle, echelle });
+    sprite.setPosition({ x, y });
+
+    fenetre.draw(sprite);
 }
 
 
@@ -37,6 +100,18 @@ sf::Color Affichage::couleurRessource(Ressource r) {
     }
 }
 
+// Le "sol" d'une case : ce qu'on voit sous un élément
+sf::Color Affichage::couleurSol(const Case& c) {
+    if (c.getGisement() == Ressource::fer) {
+        return sf::Color(110, 75, 40);     // gisement de fer : marron
+    }
+    if (c.getGisement() == Ressource::noigrumes) {
+        return sf::Color(30, 90, 40);      // gisement de noigrumes : vert foncé
+    }
+    return sf::Color(35, 35, 35);          // vide
+}
+
+// Couleur d'une case dont l'élément n'a pas d'image
 sf::Color Affichage::couleurCase(const Case& c) {
     switch (c.getTypeElem()) {
     case Elem::MACHINE:    return sf::Color(200, 60, 60);     // rouge
@@ -44,15 +119,7 @@ sf::Color Affichage::couleurCase(const Case& c) {
     case Elem::CONVOYEUR:  return sf::Color(110, 110, 110);   // gris
     case Elem::CONTENEUR:  return sf::Color(60, 120, 200);    // bleu
     case Elem::BOUTIQUE:   return sf::Color(160, 90, 210);    // violet
-
-    case Elem::RESS_NAT:                                       // gisement libre
-        if (c.getGisement() == Ressource::fer) {
-            return sf::Color(110, 75, 40);                     // marron
-        }
-        return sf::Color(30, 90, 40);                          // vert foncé
-
-    default:
-        return sf::Color(35, 35, 35);                          // vide
+    default:               return couleurSol(c);              // vide ou gisement libre
     }
 }
 
@@ -110,31 +177,50 @@ void Affichage::dessinerGrille(const Grille& grille) {
             const float px = x * TAILLE_CASE;
             const float py = y * TAILLE_CASE;
 
-            // 1. Le fond de la case
+            const ElementGrille* e = c.getOccupant();
+            const sf::Texture* image = textureElement(e);
+
+            // 1. Le fond : le sol sous une image, sinon la couleur de l'élément
             carre.setPosition({ px, py });
-            carre.setFillColor(couleurCase(c));
+            carre.setFillColor(image != nullptr ? couleurSol(c) : couleurCase(c));
             fenetre.draw(carre);
 
-            const ElementGrille* e = c.getOccupant();
             if (e == nullptr) {
                 continue;
             }
 
-            // 2. La lettre de l'élément
-            if (policeOK) {
+            // 2. L'élément : son image, ou à défaut sa lettre
+            if (image != nullptr) {
+                dessinerImage(*image, px, py, TAILLE_CASE - 1.f);
+            }
+            else if (policeOK) {
                 ecrire(lettreElement(e), px + 8.f, py + 4.f, sf::Color::Black);
             }
 
             // 3. La ressource en cours de transport sur un convoyeur
             if (auto* conv = dynamic_cast<const Convoyeur*>(e)) {
                 if (conv->estOccupe()) {
-                    colis.setPosition({ px + TAILLE_CASE * 0.55f, py + TAILLE_CASE * 0.55f });
-                    colis.setFillColor(couleurRessource(conv->getRessourceEnTransit()));
-                    fenetre.draw(colis);
+                    dessinerColis(conv->getRessourceEnTransit(), px, py, colis);
                 }
             }
         }
     }
+}
+
+// Une ressource posée au centre d'un convoyeur : l'image de la Pokéball, ou un rond coloré
+void Affichage::dessinerColis(Ressource r, float px, float py, sf::CircleShape& rond) {
+    const sf::Texture* image = (r == Ressource::pokeball) ? chercherTexture("pokeball") : nullptr;
+
+    if (image != nullptr) {
+        dessinerImage(*image, px + TAILLE_CASE * 0.2f, py + TAILLE_CASE * 0.2f, TAILLE_CASE * 0.6f);
+        return;
+    }
+
+    rond.setPosition({ px + TAILLE_CASE * 0.3f, py + TAILLE_CASE * 0.3f });
+    rond.setFillColor(couleurRessource(r));
+    rond.setOutlineColor(sf::Color::Black);
+    rond.setOutlineThickness(1.f);
+    fenetre.draw(rond);
 }
 
 void Affichage::dessinerSelection(int x, int y) {
