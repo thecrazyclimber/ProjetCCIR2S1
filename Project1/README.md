@@ -1,6 +1,6 @@
 # Simulateur industriel Pokémon
 
-Le joueur construit sa propre usine de Pokéballs sur une grille de 50 × 30 cases,
+Le joueur construit sa propre usine de Pokéballs sur une grille de 32 × 21 cases,
 puis vend sa production pour financer de nouvelles machines.
 
 ## Structure du projet
@@ -15,7 +15,7 @@ ElementGrille.hpp      Classe mère abstraite de tout ce qui occupe une case
 
 ── Le monde ─────────────────────────────────────────────
 Case.hpp / .cpp        Une case : position, gisement, occupant
-Grille.hpp / .cpp      Tableau 2D de 50 × 30 cases
+Grille.hpp / .cpp      Tableau 2D de 32 × 21 cases
 
 ── Production ───────────────────────────────────────────
 Recette.hpp / .cpp     Ingrédients -> produit (validée à la construction)
@@ -53,16 +53,18 @@ Clic gauche sur une case, puis une touche :
 | Touche | Construit | Prix |
 | --- | --- | --- |
 | E | Extracteur (sur un gisement uniquement) | 50 $ |
-| F | Four : noigrumes -> bouton | 80 $ |
-| P | Presse : fer -> demi-capsule | 80 $ |
+| F | Four : fer -> bouton | 80 $ |
+| P | Presse : noigrumes -> demi-capsule | 80 $ |
 | A | Assembleur : 2 demi-capsules + 1 bouton -> Pokéball | 150 $ |
 | C | Conteneur | 20 $ |
 | M | Boutique | 100 $ |
 | S / V / B | Solaire / Éolienne / Batterie | 60 / 70 / 120 $ |
 | Flèches | Convoyeur dans cette direction (la sélection avance) | 2 $ |
 | Suppr | Supprime l'élément (rembourse 50 %) | |
+| R ou bouton « Carte vierge » | Détruit tout et remet l'argent à 1000 $ | |
 
 Espace : pause. Échap : quitter. Argent de départ : 1000 $.
+Au lancement, une chaîne complète est déjà construite (offerte) : elle sert d'exemple.
 
 ## Règles
 

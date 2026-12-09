@@ -15,9 +15,9 @@ Usine::Usine(Grille& grille, ReseauEnergie& reseau)
       extractionFer("R_FER", "Extraction fer", {}, Ressource::fer, 1, 1.0f),
       extractionNoigrumes("R_NOI", "Cueillette noigrumes", {}, Ressource::noigrumes, 1, 1.0f),
       cuissonBouton("R_BOUTON", "Bouton",
-                    { { Ressource::noigrumes, 1 } }, Ressource::bouton, 1, 1.0f),
+                    { { Ressource::fer, 1 } }, Ressource::bouton, 1, 1.0f),
       pressageCapsule("R_CAPSULE", "Demi-capsule",
-                      { { Ressource::fer, 1 } }, Ressource::demi_capsule, 1, 2.0f),
+                      { { Ressource::noigrumes, 1 } }, Ressource::demi_capsule, 1, 2.0f),
       assemblagePokeball("R_POKEBALL", "Pokeball",
                    { { Ressource::demi_capsule, 2 }, { Ressource::bouton, 1 } },
                    Ressource::pokeball, 1, 3.0f),
@@ -244,6 +244,44 @@ int Usine::supprimer(int x, int y) {
                    elements.end());
 
     return remboursement;
+}
+
+
+// Remet la partie à zéro : plus aucun élément, argent et statistiques de départ.
+// Les gisements, qui appartiennent à la grille, restent en place.
+void Usine::reinitialiser() {
+    // 1. Arrêter tous les threads avant de détruire quoi que ce soit
+    for (Machine* m : machines) {
+        m->arreter();
+    }
+
+    // 2. Vider les listes, puis détruire les éléments (chaque destructeur libère sa case)
+    machines.clear();
+    generateurs.clear();
+    convoyeurs.clear();
+    stockages.clear();
+    boutiques.clear();
+    coutPaye.clear();
+    elements.clear();
+
+    // 3. Économie et statistiques de départ
+    argent = ARGENT_DE_DEPART;
+    compteurId = 0;
+    cycle = 0;
+    productionArchivee.clear();
+    ventes.clear();
+    chiffreAffaires = 0;
+    historique.clear();
+
+    // Deux fois : efface le cycle en cours ET le bilan du cycle précédent
+    reseau.reinitialiserCycle();
+    reseau.reinitialiserCycle();
+}
+
+void Usine::crediter(int montant) {
+    if (montant > 0) {
+        argent += montant;
+    }
 }
 
 

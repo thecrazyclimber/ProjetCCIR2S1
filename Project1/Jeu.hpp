@@ -32,10 +32,12 @@ private:
     static constexpr int DUREE_MESSAGE_MS = 4000;  // un message reste 4 s
 
     void creerGisements();
+    void construireChaineDeDepart();   // une chaîne complète, offerte au lancement
+    void carteVierge();                // bouton "Carte vierge" ou touche R
 
     // --- Actions du joueur ---
     void traiterEvenements();
-    void traiterClic(const sf::Event::MouseButtonPressed& clic);
+    void traiterClic(const sf::Event::MouseButtonPressed& clic);   // grille ou bouton
     void traiterTouche(sf::Keyboard::Scan touche);
     void construire(sf::Keyboard::Scan touche);    // peut lever une exception
     void poserConvoyeur(Direction d);

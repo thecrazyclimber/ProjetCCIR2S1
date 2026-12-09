@@ -59,8 +59,8 @@ private:
     // --- Recettes disponibles ---
     Recette extractionFer;
     Recette extractionNoigrumes;
-    Recette cuissonBouton;        // Four   : noigrumes -> bouton
-    Recette pressageCapsule;      // Presse : fer -> demi_capsule
+    Recette cuissonBouton;        // Four   : fer -> bouton
+    Recette pressageCapsule;      // Presse : noigrumes -> demi_capsule
     Recette assemblagePokeball;   // 2 demi_capsule + 1 bouton -> pokeball
 
     // --- Économie et statistiques ---
@@ -107,6 +107,8 @@ public:
     void placerBoutique(int x, int y);
 
     int supprimer(int x, int y);   // renvoie la somme remboursée, -1 si la case était vide
+    void reinitialiser();          // carte vierge : tout est détruit, argent et statistiques remis à zéro
+    void crediter(int montant);    // ajoute de l'argent (ex. : chaîne de départ offerte)
 
     // --- Simulation ---
     void avancerCycle();

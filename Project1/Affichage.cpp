@@ -39,6 +39,14 @@ sf::VideoMode Affichage::modeFenetre() {
     return sf::VideoMode({ largeur, hauteur });
 }
 
+// Le bouton "Carte vierge", en bas du panneau de droite.
+// Jeu s'en sert pour savoir si un clic tombe dessus.
+sf::FloatRect Affichage::boutonCarteVierge() {
+    sf::Vector2f position = { LARGEUR_GRILLE + MARGE, HAUTEUR_GRILLE - 96.f };
+    sf::Vector2f taille = { LARGEUR_PANNEAU - 2 * MARGE, 34.f };
+    return sf::FloatRect(position, taille);
+}
+
 
 //==============================================================
 //    Images
@@ -372,7 +380,7 @@ void Affichage::dessinerPanneau(const Usine& usine) {
         ecrire(b.nom, xTexte + 36.f, y + 4.f, TEXTE);
         ecrire(b.touche, x0 + 185.f, y + 4.f, JAUNE_INFO);
         ecrire(std::to_string(b.cout) + " $", x0 + 240.f, y + 4.f, TEXTE);
-        y += 32.f;
+        y += 30.f;
     }
 
     ecrire("Suppr : rembourse 50 %", xTexte, y + 2.f, TEXTE_DISCRET, 12);
@@ -391,10 +399,23 @@ void Affichage::dessinerPanneau(const Usine& usine) {
         y += 24.f;
     }
 
-    // --- Commandes générales, en bas du panneau ---
-    ecrire("Clic : choisir une case", xTexte, HAUTEUR_GRILLE - 3 * 20.f - MARGE, TEXTE_DISCRET, 12);
-    ecrire("Espace : pause", xTexte, HAUTEUR_GRILLE - 2 * 20.f - MARGE, TEXTE_DISCRET, 12);
-    ecrire("Echap : quitter", xTexte, HAUTEUR_GRILLE - 1 * 20.f - MARGE, TEXTE_DISCRET, 12);
+    // --- Bouton et commandes générales, en bas du panneau ---
+    dessinerBouton();
+    ecrire("Clic : choisir une case    Espace : pause", xTexte, HAUTEUR_GRILLE - 50.f, TEXTE_DISCRET, 12);
+    ecrire("R : carte vierge    Echap : quitter", xTexte, HAUTEUR_GRILLE - 30.f, TEXTE_DISCRET, 12);
+}
+
+void Affichage::dessinerBouton() {
+    sf::FloatRect zone = boutonCarteVierge();
+
+    sf::RectangleShape bouton(zone.size);
+    bouton.setPosition(zone.position);
+    bouton.setFillColor(sf::Color(110, 35, 35));
+    bouton.setOutlineColor(sf::Color(220, 90, 90));
+    bouton.setOutlineThickness(1.f);
+    fenetre.draw(bouton);
+
+    ecrire("Carte vierge (R)", zone.position.x + 80.f, zone.position.y + 7.f, TEXTE, 15);
 }
 
 // Icône d'un bâtiment : son image, sinon un carré de sa couleur avec sa lettre

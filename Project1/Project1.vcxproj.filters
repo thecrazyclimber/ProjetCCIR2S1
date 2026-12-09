@@ -51,9 +51,6 @@
     <ClInclude Include="Convoyeur.hpp">
       <Filter>hpp</Filter>
     </ClInclude>
-    <ClInclude Include="Correct_Classe.hpp">
-      <Filter>hpp</Filter>
-    </ClInclude>
     <ClInclude Include="Generateur.hpp">
       <Filter>hpp</Filter>
     </ClInclude>
@@ -89,6 +86,9 @@
     </ClInclude>
     <ClInclude Include="Types.hpp">
       <Filter>hpp</Filter>
+    </ClInclude>
+    <ClInclude Include="Correct_Classe.hpp">
+      <Filter>readme</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

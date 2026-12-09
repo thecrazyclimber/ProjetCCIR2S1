@@ -40,13 +40,14 @@ struct EtatInterface {
 class Affichage {
 public:
     // --- Dimensions (en pixels) ---
-    static constexpr float TAILLE_CASE = 24.f;
+    static constexpr float TAILLE_CASE = 32.f;
     static constexpr float LARGEUR_GRILLE = LARGEUR * TAILLE_CASE;    // zone du jeu
     static constexpr float HAUTEUR_GRILLE = LONGUEUR * TAILLE_CASE;
     static constexpr float LARGEUR_PANNEAU = 300.f;                    // zone de droite
     static constexpr float HAUTEUR_BANDEAU = 175.f;                    // zone du bas
 
     static sf::VideoMode modeFenetre();
+    static sf::FloatRect boutonCarteVierge();   // zone cliquable du bouton (utilisée par Jeu)
 
 private:
     sf::RenderWindow& fenetre;
@@ -88,6 +89,7 @@ private:
     // --- Zone 2 : le panneau de droite ---
     void dessinerPanneau(const Usine& usine);
     void dessinerIcone(const Batiment& b, float x, float y, float taille);
+    void dessinerBouton();
 
     // --- Zone 3 : le bandeau du bas ---
     void dessinerBandeau(const Grille& grille, const Usine& usine, const EtatInterface& ui);

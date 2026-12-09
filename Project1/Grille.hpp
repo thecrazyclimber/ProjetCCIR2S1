@@ -6,8 +6,8 @@
 //    Le monde du simulateur : un tableau 2D de cases.
 //==============================================================
 
-constexpr int LARGEUR = 50;    // nombre de colonnes (x)
-constexpr int LONGUEUR = 30;   // nombre de lignes (y)
+constexpr int LARGEUR = 32;    // nombre de colonnes (x)
+constexpr int LONGUEUR = 21;   // nombre de lignes (y)
 
 
 class Grille {

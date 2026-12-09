@@ -24,7 +24,8 @@ Jeu::Jeu()
 
     fenetre.setFramerateLimit(60);
     creerGisements();
-    afficherMessage(AIDE, GRIS);
+    construireChaineDeDepart();
+    afficherMessage("Une chaine de depart est deja construite : observez-la, puis agrandissez-la !", GRIS);
 }
 
 // Place quelques gisements de fer et de noigrumes sur la carte
@@ -37,10 +38,61 @@ void Jeu::creerGisements() {
         }
     };
 
+    // Attention : tous les x doivent rester < LARGEUR et tous les y < LONGUEUR (Grille.hpp)
     zone(2, 2, 5, 4, Ressource::fer);
-    zone(2, 22, 5, 25, Ressource::noigrumes);
-    zone(40, 5, 43, 7, Ressource::fer);
-    zone(38, 20, 41, 23, Ressource::noigrumes);
+    zone(2, 15, 5, 18, Ressource::noigrumes);
+    zone(26, 3, 29, 5, Ressource::fer);
+    zone(24, 14, 27, 17, Ressource::noigrumes);
+}
+
+// Une chaîne complète et fonctionnelle, du gisement à la boutique :
+//
+//   fer       : Extracteur > Four (fer -> bouton) > Conteneur > Assembleur
+//   noigrumes : Extracteur > Presse (noigrumes -> demi-capsule) > tapis qui monte > Assembleur
+//   sortie    : Assembleur > 2 convoyeurs > Conteneur > Boutique
+//   énergie   : 2 batteries, 1 éolienne, 1 panneau solaire (en haut)
+//
+// Elle est construite normalement (même règles qu'un joueur), puis remboursée.
+void Jeu::construireChaineDeDepart() {
+    const int argentAvant = usine.getArgent();
+
+    // Énergie
+    usine.placerBatterie(8, 0);
+    usine.placerBatterie(9, 0);
+    usine.placerEolienne(10, 0);
+    usine.placerSolaire(11, 0);
+
+    // Ligne du fer (gisement en haut à gauche)
+    usine.placerExtracteur(5, 3);
+    usine.placerConvoyeur(6, 3, Direction::DROITE);
+    usine.placerFour(7, 3);
+    usine.placerStockage(8, 3);          // récupère les boutons du four, les donne à l'assembleur
+    usine.placerAssembleur(9, 3);
+
+    // Ligne des noigrumes (gisement en bas à gauche)
+    usine.placerExtracteur(5, 16);
+    usine.placerConvoyeur(6, 16, Direction::DROITE);
+    usine.placerPresse(7, 16);
+    usine.placerConvoyeur(8, 16, Direction::DROITE);
+    for (int y = 16; y >= 4; y--) {      // le tapis remonte jusqu'à l'assembleur
+        usine.placerConvoyeur(9, y, Direction::HAUT);
+    }
+
+    // Sortie vers la boutique
+    usine.placerConvoyeur(10, 3, Direction::DROITE);
+    usine.placerConvoyeur(11, 3, Direction::DROITE);
+    usine.placerStockage(12, 3);
+    usine.placerBoutique(13, 3);
+
+    // La chaîne de départ est offerte
+    usine.crediter(argentAvant - usine.getArgent());
+}
+
+void Jeu::carteVierge() {
+    usine.reinitialiser();
+    ui.selX = -1;
+    ui.selY = -1;
+    afficherMessage("Carte vierge : a vous de construire votre usine !", GRIS);
 }
 
 
@@ -86,9 +138,15 @@ void Jeu::traiterEvenements() {
     }
 }
 
-// Clic gauche : sélectionne la case sous la souris
+// Clic gauche : sur le bouton "Carte vierge", ou sur une case de la grille
 void Jeu::traiterClic(const sf::Event::MouseButtonPressed& clic) {
     if (clic.button != sf::Mouse::Button::Left) {
+        return;
+    }
+
+    sf::Vector2f souris = { static_cast<float>(clic.position.x), static_cast<float>(clic.position.y) };
+    if (Affichage::boutonCarteVierge().contains(souris)) {
+        carteVierge();
         return;
     }
 
@@ -111,6 +169,10 @@ void Jeu::traiterTouche(sf::Keyboard::Scan touche) {
     }
     if (touche == Scan::Space) {
         ui.enPause = !ui.enPause;
+        return;
+    }
+    if (touche == Scan::R) {
+        carteVierge();
         return;
     }
 
@@ -155,12 +217,12 @@ void Jeu::construire(sf::Keyboard::Scan touche) {
 
     case Scan::F:
         usine.placerFour(x, y);
-        afficherMessage("Four construit (noigrumes -> bouton, doit prechauffer).", VERT);
+        afficherMessage("Four construit (fer -> bouton, doit prechauffer).", VERT);
         break;
 
     case Scan::P:
         usine.placerPresse(x, y);
-        afficherMessage("Presse construite (fer -> demi-capsule, par lots de 3).", VERT);
+        afficherMessage("Presse construite (noigrumes -> demi-capsule, par lots de 3).", VERT);
         break;
 
     case Scan::A:
