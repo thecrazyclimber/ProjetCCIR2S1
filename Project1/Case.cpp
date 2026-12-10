@@ -100,7 +100,7 @@ void Case::liberer() {
 }
 
 
-// ---------- Affichage console ----------
+// ---- Ancien Affichage console ----
 
 void Case::print() const {
     switch (type) {

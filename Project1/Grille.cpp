@@ -41,6 +41,7 @@ void Grille::setCase(Case& c, int x, int y) {
     cases[x][y] = c;
 }
 
+// ---- Ancien affichage console -----
 
 void Grille::print() const {
     for (int y = 0; y < LONGUEUR; y++) {          // une ligne de l'écran = un y
